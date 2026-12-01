@@ -1,4 +1,4 @@
-// EU4 Render Patch 0.6.1 experimental, for EU4 1.37.5.0 Windows x64.
+// EU4 Render Patch 0.6.2 experimental, for EU4 1.37.5.0 Windows x64.
 //
 // Long ticks (the daily/monthly country and province loops) call 140769ea0
 // every few countries; it draws a full frame (1414c25a0) when more than
@@ -149,9 +149,70 @@ int pass_decision = 0;  // 0 none, 1 skip, 2 draw (main thread only)
 float pending_dt = 0.0f;
 std::atomic<std::uint64_t> maps_skipped{0};
 
+// Macro-build menu: the fields 1413284c0 (province build icons) reads, taken the way it takes
+// them, idler->vtbl[+0x178](). The game removes the building icon (slot +0x958) only in a pass
+// that runs while the window is still shown (+0xf5) and nothing is selected; once the window is
+// hidden the icon is never removed, and its tooltip (1411c8190) calls 1409f0140 with the null
+// building: crash at eu4.exe+0x1e0457. So a change here must not fall into a skipped pass.
+struct MacroState {
+    std::uint64_t shown = 0, tab = 0, building = 0, has_unit = 0, unit_a = 0, unit_b = 0,
+        templ = 0;
+    bool operator==(const MacroState& o) const noexcept {
+        return shown == o.shown && tab == o.tab && building == o.building &&
+            has_unit == o.has_unit && unit_a == o.unit_a && unit_b == o.unit_b && templ == o.templ;
+    }
+};
+
+MacroState macro_state(void* idler) noexcept {
+    MacroState state;
+    if (!idler) return state;
+    using ViewFn = const std::uint8_t* (*)(void*);
+    const auto* view = reinterpret_cast<ViewFn>((*static_cast<std::uintptr_t**>(idler))[0x178 / 8])(
+        idler);
+    if (!view) return state;
+    const auto field = [view](int offset) {
+        return *reinterpret_cast<const std::uint64_t*>(view + offset);
+    };
+    const auto* window = reinterpret_cast<const std::uint8_t*>(field(0x30));
+    if (!window) return state;
+    state.shown = window[0xf5];
+    state.tab = *reinterpret_cast<const std::uint32_t*>(view + 0x38);
+    state.building = field(0x40);
+    state.has_unit = view[0x48];
+    if (state.has_unit) {
+        state.unit_a = field(0x50);
+        state.unit_b = field(0x58);
+    }
+    state.templ = field(0x78);
+    return state;
+}
+
+// true once per change; each caller keeps its own copy (main thread only)
+bool macro_changed(void* idler, MacroState& seen) noexcept {
+    const MacroState state = macro_state(idler);
+    if (state == seen) return false;
+    seen = state;
+    return true;
+}
+
+MacroState map_macro_seen, icon_macro_seen;
+std::atomic<std::uint64_t> icon_macro_runs{0}, null_tooltips{0};
+
+// 1411c83d4: tooltip of a map build icon; the only call of 1409f0140 there with no null check.
+using BuildTooltipFn = void (*)(std::uint64_t, std::uint64_t, std::uint64_t);
+BuildTooltipFn original_build_tooltip = nullptr;
+
+void build_tooltip_hook(std::uint64_t province, std::uint64_t building, std::uint64_t out) {
+    if (!building) {
+        null_tooltips.fetch_add(1, std::memory_order_relaxed);
+        return;
+    }
+    original_build_tooltip(province, building, out);
+}
+
 std::uint64_t map_hook(void* view, void* unused, float dt, void* idler) {
     const auto now = qpc_now();
-    if (frame_skippable(now) && pending_dt < 1.0f) {
+    if (frame_skippable(now) && pending_dt < 1.0f && !macro_changed(idler, map_macro_seen)) {
         pass_decision = 1;
         pending_dt += dt;
         maps_skipped.fetch_add(1, std::memory_order_relaxed);
@@ -612,7 +673,9 @@ void icon_pass_hook(void* map, std::uint64_t a, std::uint64_t b) {
     // Throttled only while the game runs at speed 5 (game_running). On pause and at slow speeds
     // every pass runs as in the game: fewer passes there gain no game time, and the skipped
     // passes made movement arrows and their animation update twice a second.
-    icon_pass_run = icon_interval_ticks <= 0 || icon_force_next || mouse ||
+    const bool macro = macro_changed(reinterpret_cast<void*>(b), icon_macro_seen);
+    if (macro) icon_macro_runs.fetch_add(1, std::memory_order_relaxed);
+    icon_pass_run = icon_interval_ticks <= 0 || icon_force_next || mouse || macro ||
         now - last_icon_pass >= icon_interval_ticks || !game_running(now);
     icon_force_next = mouse;  // one more full pass after the button is released
     if (icon_pass_run) {
@@ -758,6 +821,12 @@ DWORD WINAPI reporter(void*) {
                 static_cast<unsigned long long>(
                     icon_qpc.load() * 1000 / static_cast<std::uint64_t>(qpc_frequency)),
                 static_cast<unsigned long long>(icons_hidden.load()));
+            log("map_icons build_menu_changes=%llu",
+                static_cast<unsigned long long>(icon_macro_runs.load()));
+        }
+        if (null_tooltips.load()) {
+            log("build tooltip with no building skipped=%llu",
+                static_cast<unsigned long long>(null_tooltips.load()));
         }
     }
 }
@@ -941,6 +1010,22 @@ DWORD install_checked(HMODULE module) {
     }
 
     {
+        speedpatch::CallPatch tooltip;
+        original_build_tooltip = reinterpret_cast<BuildTooltipFn>(image + eu4build::rva(0x9f0140));
+        if (!eu4build::rva(0x11c83d4) || !eu4build::rva(0x9f0140) ||
+            !speedpatch::prepare_call(reinterpret_cast<std::uint8_t*>(image + eu4build::rva(0x11c83d4)),
+                reinterpret_cast<const void*>(original_build_tooltip),
+                reinterpret_cast<const void*>(&build_tooltip_hook), tooltip, error,
+                sizeof(error)) ||
+            !speedpatch::commit_call(tooltip, error, sizeof(error))) {
+            speedpatch::discard_call(tooltip);
+            log("build tooltip guard REFUSED (%s)", error);
+        } else {
+            log("build tooltip guard on");
+        }
+    }
+
+    {
         GetPrivateProfileStringW(L"render", L"map_icons_interval", L"0", value, 32, ini.c_str());
         float icon_interval = std::wcstof(value, nullptr);
         if (!(icon_interval >= 0.0f && icon_interval <= 10.0f)) icon_interval = 0.0f;
@@ -1072,7 +1157,7 @@ DWORD install_checked(HMODULE module) {
     HANDLE thread = CreateThread(nullptr, 0, reporter, nullptr, 0, nullptr);
     if (thread) CloseHandle(thread);
     installation_status.store(mode == Mode::throttle ? 1 : 2);
-    log("initialized version=0.6.1-experimental build=%s mode=%s tick_interval=%g "
+    log("initialized version=0.6.2-experimental build=%s mode=%s tick_interval=%g "
         "frame_interval=%g running_frame_interval=%g skip_map_update=%d", eu4build::name(),
         mode == Mode::throttle ? "throttle" : "count",
         static_cast<double>(interval), static_cast<double>(frame_interval),

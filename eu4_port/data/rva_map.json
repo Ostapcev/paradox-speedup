@@ -5,7 +5,7 @@
   "section": ".text",
   "uses": [
    "eu4_det_patch/src/eu4_det_patch.cpp:25",
-   "eu4_menu_patch/src/eu4_menu_patch.cpp:98",
+   "eu4_menu_patch/src/eu4_menu_patch.cpp:102",
    "eu4_save_patch/src/pipe.inc:81",
    "eu4_save_patch/src/pipe.inc:83"
   ]
@@ -63,7 +63,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:646",
+   "eu4_country_patch/src/eu4_country_patch.cpp:647",
    "eu4_trigger_patch/src/profile.hpp:15"
   ]
  },
@@ -80,7 +80,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_alloc_patch/src/eu4_alloc_patch.cpp:474"
+   "eu4_alloc_patch/src/eu4_alloc_patch.cpp:488"
   ]
  },
  "0x950b0": {
@@ -88,7 +88,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_alloc_patch/src/eu4_alloc_patch.cpp:468"
+   "eu4_alloc_patch/src/eu4_alloc_patch.cpp:482"
   ]
  },
  "0x95110": {
@@ -96,8 +96,8 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_load_patch/src/eu4_load_patch.cpp:112",
-   "eu4_render_patch/src/eu4_render_patch.cpp:238"
+   "eu4_load_patch/src/eu4_load_patch.cpp:113",
+   "eu4_render_patch/src/eu4_render_patch.cpp:301"
   ]
  },
  "0x95240": {
@@ -114,7 +114,7 @@
   "section": ".text",
   "uses": [
    "eu4_load_patch/src/provfree.inc:15",
-   "eu4_menu_patch/src/eu4_menu_patch.cpp:340",
+   "eu4_menu_patch/src/eu4_menu_patch.cpp:381",
    "eu4_save_patch/src/eu4_save_patch.cpp:59"
   ]
  },
@@ -123,7 +123,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_menu_patch/src/eu4_menu_patch.cpp:345"
+   "eu4_menu_patch/src/eu4_menu_patch.cpp:386"
   ]
  },
  "0xcfd70": {
@@ -131,7 +131,7 @@
   "how": "byte pattern",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:1601"
+   "eu4_country_patch/src/eu4_country_patch.cpp:1602"
   ]
  },
  "0xdf210": {
@@ -156,7 +156,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:645"
+   "eu4_country_patch/src/eu4_country_patch.cpp:646"
   ]
  },
  "0xe46d0": {
@@ -204,7 +204,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_knowledge_patch/src/eu4_knowledge_patch.cpp:177",
+   "eu4_knowledge_patch/src/eu4_knowledge_patch.cpp:178",
    "eu4_knowledge_patch/src/profile.cpp:53",
    "eu4_modifier_patch/src/measurement.cpp:59",
    "eu4_modifier_patch/src/measurement.cpp:59",
@@ -375,7 +375,7 @@
   "uses": [
    "eu4_knowledge_patch/src/profile.hpp:25",
    "eu4_knowledge_patch/src/scheduler_wait.S:5",
-   "eu4_knowledge_patch/src/scheduler_wait.S:26"
+   "eu4_knowledge_patch/src/scheduler_wait.S:29"
   ]
  },
  "0x179ef1": {
@@ -384,7 +384,7 @@
   "section": ".text",
   "uses": [
    "eu4_knowledge_patch/src/profile.hpp:26",
-   "eu4_knowledge_patch/src/scheduler_wait.S:26"
+   "eu4_knowledge_patch/src/scheduler_wait.S:29"
   ]
  },
  "0x18f040": {
@@ -392,7 +392,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:1849"
+   "eu4_country_patch/src/eu4_country_patch.cpp:1850"
   ]
  },
  "0x195750": {
@@ -457,7 +457,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:643"
+   "eu4_country_patch/src/eu4_country_patch.cpp:644"
   ]
  },
  "0x202691": {
@@ -465,7 +465,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_load_patch/src/eu4_load_patch.cpp:1009"
+   "eu4_load_patch/src/eu4_load_patch.cpp:1010"
   ]
  },
  "0x2043a0": {
@@ -473,7 +473,7 @@
   "how": "changed function 100%",
   "section": ".text",
   "uses": [
-   "eu4_load_patch/src/eu4_load_patch.cpp:1010"
+   "eu4_load_patch/src/eu4_load_patch.cpp:1011"
   ]
  },
  "0x210000": {
@@ -481,7 +481,7 @@
   "how": "changed function 98%",
   "section": ".text",
   "uses": [
-   "eu4_menu_patch/src/eu4_menu_patch.cpp:342"
+   "eu4_menu_patch/src/eu4_menu_patch.cpp:383"
   ]
  },
  "0x2110c0": {
@@ -489,7 +489,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_menu_patch/src/eu4_menu_patch.cpp:339"
+   "eu4_menu_patch/src/eu4_menu_patch.cpp:380"
   ]
  },
  "0x2a27db": {
@@ -497,7 +497,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:1964"
+   "eu4_country_patch/src/eu4_country_patch.cpp:1965"
   ]
  },
  "0x2d2520": {
@@ -505,7 +505,31 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_load_patch/src/eu4_load_patch.cpp:1335"
+   "eu4_load_patch/src/eu4_load_patch.cpp:1336"
+  ]
+ },
+ "0x2ee070": {
+  "gog": "0x2ee020",
+  "how": "changed function 90%",
+  "section": ".text",
+  "uses": [
+   "eu4_prefetch_patch/eu4_prefetch_patch.ini:2"
+  ]
+ },
+ "0x2ee0ba": {
+  "gog": "0x2ee06a",
+  "how": "changed function 90%",
+  "section": ".text",
+  "uses": [
+   "eu4_prefetch_patch/src/eu4_prefetch_patch.cpp:87"
+  ]
+ },
+ "0x2ee0ed": {
+  "gog": "0x2ee09d",
+  "how": "changed function 90%",
+  "section": ".text",
+  "uses": [
+   "eu4_prefetch_patch/src/eu4_prefetch_patch.cpp:88"
   ]
  },
  "0x2ee4e6": {
@@ -513,7 +537,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:58"
+   "eu4_country_patch/src/eu4_country_patch.cpp:59"
   ]
  },
  "0x2ee502": {
@@ -521,7 +545,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:58"
+   "eu4_country_patch/src/eu4_country_patch.cpp:59"
   ]
  },
  "0x2ee51e": {
@@ -529,7 +553,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:58"
+   "eu4_country_patch/src/eu4_country_patch.cpp:59"
   ]
  },
  "0x2f6032": {
@@ -537,7 +561,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:1227"
+   "eu4_country_patch/src/eu4_country_patch.cpp:1228"
   ]
  },
  "0x2f6041": {
@@ -545,7 +569,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:1225"
+   "eu4_country_patch/src/eu4_country_patch.cpp:1226"
   ]
  },
  "0x2f60bd": {
@@ -553,7 +577,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:1227"
+   "eu4_country_patch/src/eu4_country_patch.cpp:1228"
   ]
  },
  "0x2f60d4": {
@@ -561,7 +585,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:1225"
+   "eu4_country_patch/src/eu4_country_patch.cpp:1226"
   ]
  },
  "0x2f63da": {
@@ -577,7 +601,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:1421"
+   "eu4_country_patch/src/eu4_country_patch.cpp:1422"
   ]
  },
  "0x2f7940": {
@@ -593,7 +617,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:1593"
+   "eu4_country_patch/src/eu4_country_patch.cpp:1594"
   ]
  },
  "0x2f7956": {
@@ -609,7 +633,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:1594"
+   "eu4_country_patch/src/eu4_country_patch.cpp:1595"
   ]
  },
  "0x2f7c30": {
@@ -625,7 +649,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:1847"
+   "eu4_country_patch/src/eu4_country_patch.cpp:1848"
   ]
  },
  "0x2f9c50": {
@@ -634,7 +658,7 @@
   "section": ".text",
   "uses": [
    "eu4_country_patch/eu4_country_patch.ini:15",
-   "eu4_country_patch/src/eu4_country_patch.cpp:1224"
+   "eu4_country_patch/src/eu4_country_patch.cpp:1225"
   ]
  },
  "0x2f9c8a": {
@@ -642,7 +666,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:1233"
+   "eu4_country_patch/src/eu4_country_patch.cpp:1234"
   ]
  },
  "0x2fc810": {
@@ -707,7 +731,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:1595"
+   "eu4_country_patch/src/eu4_country_patch.cpp:1596"
   ]
  },
  "0x30309b": {
@@ -715,7 +739,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:1597"
+   "eu4_country_patch/src/eu4_country_patch.cpp:1598"
   ]
  },
  "0x303b40": {
@@ -723,7 +747,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:1596"
+   "eu4_country_patch/src/eu4_country_patch.cpp:1597"
   ]
  },
  "0x303c51": {
@@ -731,7 +755,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:1598"
+   "eu4_country_patch/src/eu4_country_patch.cpp:1599"
   ]
  },
  "0x329f70": {
@@ -868,7 +892,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:1850"
+   "eu4_country_patch/src/eu4_country_patch.cpp:1851"
   ]
  },
  "0x34af20": {
@@ -876,7 +900,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:1852"
+   "eu4_country_patch/src/eu4_country_patch.cpp:1853"
   ]
  },
  "0x350a20": {
@@ -901,7 +925,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:72"
+   "eu4_country_patch/src/eu4_country_patch.cpp:73"
   ]
  },
  "0x35214c": {
@@ -909,7 +933,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_load_patch/src/eu4_load_patch.cpp:1333"
+   "eu4_load_patch/src/eu4_load_patch.cpp:1334"
   ]
  },
  "0x3526b0": {
@@ -917,7 +941,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_load_patch/src/eu4_load_patch.cpp:1334"
+   "eu4_load_patch/src/eu4_load_patch.cpp:1335"
   ]
  },
  "0x35272e": {
@@ -925,7 +949,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_load_patch/src/eu4_load_patch.cpp:1342"
+   "eu4_load_patch/src/eu4_load_patch.cpp:1343"
   ]
  },
  "0x352736": {
@@ -941,7 +965,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_load_patch/src/eu4_load_patch.cpp:1343"
+   "eu4_load_patch/src/eu4_load_patch.cpp:1344"
   ]
  },
  "0x352899": {
@@ -949,7 +973,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_load_patch/src/eu4_load_patch.cpp:1344"
+   "eu4_load_patch/src/eu4_load_patch.cpp:1345"
   ]
  },
  "0x353f76": {
@@ -957,7 +981,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:70"
+   "eu4_country_patch/src/eu4_country_patch.cpp:71"
   ]
  },
  "0x3747b0": {
@@ -974,7 +998,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:51"
+   "eu4_country_patch/src/eu4_country_patch.cpp:52"
   ]
  },
  "0x37c937": {
@@ -982,7 +1006,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:54"
+   "eu4_country_patch/src/eu4_country_patch.cpp:55"
   ]
  },
  "0x3b4eb6": {
@@ -1006,7 +1030,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_knowledge_patch/src/eu4_knowledge_patch.cpp:231"
+   "eu4_knowledge_patch/src/eu4_knowledge_patch.cpp:232"
   ]
  },
  "0x3f14a0": {
@@ -1014,7 +1038,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_load_patch/src/eu4_load_patch.cpp:1337"
+   "eu4_load_patch/src/eu4_load_patch.cpp:1338"
   ]
  },
  "0x4109f0": {
@@ -1022,7 +1046,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:1423"
+   "eu4_country_patch/src/eu4_country_patch.cpp:1424"
   ]
  },
  "0x410b0d": {
@@ -1030,7 +1054,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:1424"
+   "eu4_country_patch/src/eu4_country_patch.cpp:1425"
   ]
  },
  "0x4112e2": {
@@ -1038,7 +1062,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:1424"
+   "eu4_country_patch/src/eu4_country_patch.cpp:1425"
   ]
  },
  "0x416ef0": {
@@ -1054,7 +1078,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:642"
+   "eu4_country_patch/src/eu4_country_patch.cpp:643"
   ]
  },
  "0x442baf": {
@@ -1062,7 +1086,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:640"
+   "eu4_country_patch/src/eu4_country_patch.cpp:641"
   ]
  },
  "0x468430": {
@@ -1070,7 +1094,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_menu_patch/src/eu4_menu_patch.cpp:352"
+   "eu4_menu_patch/src/eu4_menu_patch.cpp:393"
   ]
  },
  "0x470af0": {
@@ -1078,7 +1102,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_menu_patch/src/eu4_menu_patch.cpp:335"
+   "eu4_menu_patch/src/eu4_menu_patch.cpp:376"
   ]
  },
  "0x470b30": {
@@ -1086,7 +1110,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_menu_patch/src/eu4_menu_patch.cpp:335"
+   "eu4_menu_patch/src/eu4_menu_patch.cpp:376"
   ]
  },
  "0x4b4fb4": {
@@ -1102,7 +1126,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:1964"
+   "eu4_country_patch/src/eu4_country_patch.cpp:1965"
   ]
  },
  "0x4e6622": {
@@ -1110,7 +1134,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:1964"
+   "eu4_country_patch/src/eu4_country_patch.cpp:1965"
   ]
  },
  "0x501c24": {
@@ -1118,7 +1142,7 @@
   "how": "changed function 100%",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:1964"
+   "eu4_country_patch/src/eu4_country_patch.cpp:1965"
   ]
  },
  "0x50da39": {
@@ -1126,7 +1150,7 @@
   "how": "changed function 100%",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:1964"
+   "eu4_country_patch/src/eu4_country_patch.cpp:1965"
   ]
  },
  "0x53f230": {
@@ -1134,7 +1158,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:1965"
+   "eu4_country_patch/src/eu4_country_patch.cpp:1966"
   ]
  },
  "0x54014c": {
@@ -1142,7 +1166,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:1965"
+   "eu4_country_patch/src/eu4_country_patch.cpp:1966"
   ]
  },
  "0x54175e": {
@@ -1150,7 +1174,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:1965"
+   "eu4_country_patch/src/eu4_country_patch.cpp:1966"
   ]
  },
  "0x5cc160": {
@@ -1158,7 +1182,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_menu_patch/src/eu4_menu_patch.cpp:337"
+   "eu4_menu_patch/src/eu4_menu_patch.cpp:378"
   ]
  },
  "0x5cdc60": {
@@ -1166,7 +1190,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_load_patch/src/eu4_load_patch.cpp:1012"
+   "eu4_load_patch/src/eu4_load_patch.cpp:1013"
   ]
  },
  "0x5cdfc0": {
@@ -1206,7 +1230,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_menu_patch/src/eu4_menu_patch.cpp:339"
+   "eu4_menu_patch/src/eu4_menu_patch.cpp:380"
   ]
  },
  "0x6e4880": {
@@ -1214,7 +1238,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_load_patch/src/eu4_load_patch.cpp:824"
+   "eu4_load_patch/src/eu4_load_patch.cpp:825"
   ]
  },
  "0x723120": {
@@ -1223,7 +1247,7 @@
   "section": ".text",
   "uses": [
    "eu4_country_patch/eu4_country_patch.ini:3",
-   "eu4_country_patch/src/eu4_country_patch.cpp:55"
+   "eu4_country_patch/src/eu4_country_patch.cpp:56"
   ]
  },
  "0x74b93d": {
@@ -1231,7 +1255,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_load_patch/src/eu4_load_patch.cpp:1011"
+   "eu4_load_patch/src/eu4_load_patch.cpp:1012"
   ]
  },
  "0x75170c": {
@@ -1280,7 +1304,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:49"
+   "eu4_country_patch/src/eu4_country_patch.cpp:50"
   ]
  },
  "0x75b2d0": {
@@ -1288,7 +1312,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:80"
+   "eu4_country_patch/src/eu4_country_patch.cpp:81"
   ]
  },
  "0x75b38c": {
@@ -1296,7 +1320,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:74"
+   "eu4_country_patch/src/eu4_country_patch.cpp:75"
   ]
  },
  "0x75c0c2": {
@@ -1304,7 +1328,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:46"
+   "eu4_country_patch/src/eu4_country_patch.cpp:47"
   ]
  },
  "0x75c0c5": {
@@ -1312,7 +1336,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:48"
+   "eu4_country_patch/src/eu4_country_patch.cpp:49"
   ]
  },
  "0x75c137": {
@@ -1320,7 +1344,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:78"
+   "eu4_country_patch/src/eu4_country_patch.cpp:79"
   ]
  },
  "0x75d690": {
@@ -1344,7 +1368,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:936"
+   "eu4_country_patch/src/eu4_country_patch.cpp:937"
   ]
  },
  "0x769f59": {
@@ -1448,7 +1472,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_menu_patch/src/eu4_menu_patch.cpp:344"
+   "eu4_menu_patch/src/eu4_menu_patch.cpp:385"
   ]
  },
  "0x798dc0": {
@@ -1456,7 +1480,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_load_patch/src/eu4_load_patch.cpp:1339"
+   "eu4_load_patch/src/eu4_load_patch.cpp:1340"
   ]
  },
  "0x7a5880": {
@@ -1464,7 +1488,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:86"
+   "eu4_country_patch/src/eu4_country_patch.cpp:87"
   ]
  },
  "0x7a5ae0": {
@@ -1472,7 +1496,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:86"
+   "eu4_country_patch/src/eu4_country_patch.cpp:87"
   ]
  },
  "0x7a6020": {
@@ -1489,7 +1513,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_load_patch/src/eu4_load_patch.cpp:1340"
+   "eu4_load_patch/src/eu4_load_patch.cpp:1341"
   ]
  },
  "0x7acec0": {
@@ -1497,7 +1521,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_load_patch/src/eu4_load_patch.cpp:1338"
+   "eu4_load_patch/src/eu4_load_patch.cpp:1339"
   ]
  },
  "0x7b29eb": {
@@ -1505,7 +1529,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:83"
+   "eu4_country_patch/src/eu4_country_patch.cpp:84"
   ]
  },
  "0x7b29fa": {
@@ -1513,7 +1537,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:83"
+   "eu4_country_patch/src/eu4_country_patch.cpp:84"
   ]
  },
  "0x7e7cd0": {
@@ -1521,7 +1545,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_load_patch/src/eu4_load_patch.cpp:1149"
+   "eu4_load_patch/src/eu4_load_patch.cpp:1150"
   ]
  },
  "0x7e7cde": {
@@ -1537,7 +1561,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_load_patch/src/eu4_load_patch.cpp:1150"
+   "eu4_load_patch/src/eu4_load_patch.cpp:1151"
   ]
  },
  "0x7e8470": {
@@ -1545,7 +1569,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_menu_patch/src/eu4_menu_patch.cpp:342"
+   "eu4_menu_patch/src/eu4_menu_patch.cpp:383"
   ]
  },
  "0x7e9b70": {
@@ -1553,7 +1577,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_menu_patch/src/eu4_menu_patch.cpp:342"
+   "eu4_menu_patch/src/eu4_menu_patch.cpp:383"
   ]
  },
  "0x803270": {
@@ -1561,7 +1585,7 @@
   "how": "changed function 76%",
   "section": ".text",
   "uses": [
-   "eu4_menu_patch/src/eu4_menu_patch.cpp:346"
+   "eu4_menu_patch/src/eu4_menu_patch.cpp:387"
   ]
  },
  "0x80fee0": {
@@ -1569,7 +1593,7 @@
   "how": "changed function 94%",
   "section": ".text",
   "uses": [
-   "eu4_menu_patch/src/eu4_menu_patch.cpp:337"
+   "eu4_menu_patch/src/eu4_menu_patch.cpp:378"
   ]
  },
  "0x8153c2": {
@@ -1577,7 +1601,7 @@
   "how": null,
   "section": ".text",
   "uses": [
-   "eu4_render_patch/src/eu4_render_patch.cpp:910"
+   "eu4_render_patch/src/eu4_render_patch.cpp:991"
   ]
  },
  "0x8153c9": {
@@ -1585,7 +1609,10 @@
   "how": "changed function 90%",
   "section": ".text",
   "uses": [
-   "eu4_render_patch/src/eu4_render_patch.cpp:911"
+   "eu4_render_patch/src/eu4_render_patch.cpp:987",
+   "eu4_render_patch/src/eu4_render_patch.cpp:988",
+   "eu4_render_patch/src/eu4_render_patch.cpp:990",
+   "eu4_render_patch/src/eu4_render_patch.cpp:993"
   ]
  },
  "0x815822": {
@@ -1593,7 +1620,7 @@
   "how": "changed function 90%",
   "section": ".text",
   "uses": [
-   "eu4_render_patch/src/eu4_render_patch.cpp:889"
+   "eu4_render_patch/src/eu4_render_patch.cpp:963"
   ]
  },
  "0x815829": {
@@ -1601,7 +1628,7 @@
   "how": "changed function 90%",
   "section": ".text",
   "uses": [
-   "eu4_render_patch/src/eu4_render_patch.cpp:890"
+   "eu4_render_patch/src/eu4_render_patch.cpp:964"
   ]
  },
  "0x815919": {
@@ -1620,12 +1647,20 @@
    "eu4_render_patch/src/eu4_render_patch.cpp:54"
   ]
  },
+ "0x815952": {
+  "gog": null,
+  "how": null,
+  "section": ".text",
+  "uses": [
+   "eu4_menu_patch/src/eu4_menu_patch.cpp:141"
+  ]
+ },
  "0x815cae": {
   "gog": "0x81500e",
   "how": "changed function 90%",
   "section": ".text",
   "uses": [
-   "eu4_menu_patch/src/eu4_menu_patch.cpp:329"
+   "eu4_menu_patch/src/eu4_menu_patch.cpp:370"
   ]
  },
  "0x8165f2": {
@@ -1633,7 +1668,8 @@
   "how": null,
   "section": ".text",
   "uses": [
-   "eu4_menu_patch/src/eu4_menu_patch.cpp:329"
+   "eu4_menu_patch/src/eu4_menu_patch.cpp:141",
+   "eu4_menu_patch/src/eu4_menu_patch.cpp:370"
   ]
  },
  "0x8183b0": {
@@ -1649,7 +1685,7 @@
   "how": "changed function 90%",
   "section": ".text",
   "uses": [
-   "eu4_menu_patch/src/eu4_menu_patch.cpp:346"
+   "eu4_menu_patch/src/eu4_menu_patch.cpp:387"
   ]
  },
  "0x88a390": {
@@ -1657,7 +1693,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_load_patch/src/eu4_load_patch.cpp:1336"
+   "eu4_load_patch/src/eu4_load_patch.cpp:1337"
   ]
  },
  "0x890d00": {
@@ -1665,7 +1701,7 @@
   "how": "changed function 99%",
   "section": ".text",
   "uses": [
-   "eu4_menu_patch/src/eu4_menu_patch.cpp:351"
+   "eu4_menu_patch/src/eu4_menu_patch.cpp:392"
   ]
  },
  "0x8ea2d0": {
@@ -1756,7 +1792,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:1425"
+   "eu4_country_patch/src/eu4_country_patch.cpp:1426"
   ]
  },
  "0x902860": {
@@ -1764,7 +1800,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:1426"
+   "eu4_country_patch/src/eu4_country_patch.cpp:1427"
   ]
  },
  "0x939ef0": {
@@ -1791,7 +1827,7 @@
   "section": ".text",
   "uses": [
    "eu4_country_patch/eu4_country_patch.ini:10",
-   "eu4_country_patch/src/eu4_country_patch.cpp:61"
+   "eu4_country_patch/src/eu4_country_patch.cpp:62"
   ]
  },
  "0x93ca70": {
@@ -1800,8 +1836,8 @@
   "section": ".text",
   "uses": [
    "eu4_country_patch/eu4_country_patch.ini:10",
-   "eu4_country_patch/src/eu4_country_patch.cpp:61",
-   "eu4_country_patch/src/eu4_country_patch.cpp:61"
+   "eu4_country_patch/src/eu4_country_patch.cpp:62",
+   "eu4_country_patch/src/eu4_country_patch.cpp:62"
   ]
  },
  "0x93d130": {
@@ -1836,7 +1872,7 @@
   "section": ".text",
   "uses": [
    "eu4_knowledge_patch/src/parallel_loops.S:5",
-   "eu4_knowledge_patch/src/parallel_loops.S:48",
+   "eu4_knowledge_patch/src/parallel_loops.S:53",
    "eu4_knowledge_patch/src/profile.hpp:20"
   ]
  },
@@ -1845,7 +1881,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_knowledge_patch/src/parallel_loops.S:48",
+   "eu4_knowledge_patch/src/parallel_loops.S:53",
    "eu4_knowledge_patch/src/profile.hpp:21"
   ]
  },
@@ -1927,9 +1963,9 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_knowledge_patch/src/parallel_loops.S:98",
-   "eu4_knowledge_patch/src/parallel_loops.S:111",
-   "eu4_knowledge_patch/src/parallel_loops.S:126",
+   "eu4_knowledge_patch/src/parallel_loops.S:103",
+   "eu4_knowledge_patch/src/parallel_loops.S:116",
+   "eu4_knowledge_patch/src/parallel_loops.S:131",
    "eu4_knowledge_patch/src/profile.hpp:23"
   ]
  },
@@ -1938,7 +1974,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_knowledge_patch/src/parallel_loops.S:126",
+   "eu4_knowledge_patch/src/parallel_loops.S:131",
    "eu4_knowledge_patch/src/profile.hpp:24"
   ]
  },
@@ -1947,7 +1983,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:942"
+   "eu4_country_patch/src/eu4_country_patch.cpp:943"
   ]
  },
  "0x960330": {
@@ -1955,7 +1991,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:945"
+   "eu4_country_patch/src/eu4_country_patch.cpp:946"
   ]
  },
  "0x96c520": {
@@ -1972,7 +2008,7 @@
   "how": "changed function 99%",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:1168"
+   "eu4_country_patch/src/eu4_country_patch.cpp:1169"
   ]
  },
  "0x974d00": {
@@ -1990,7 +2026,7 @@
   "uses": [
    "eu4_trigger_patch/src/profile.hpp:8",
    "eu4_trigger_patch/src/trigger_hooks.S:4",
-   "eu4_trigger_patch/src/trigger_hooks.S:19"
+   "eu4_trigger_patch/src/trigger_hooks.S:21"
   ]
  },
  "0x97fa1a": {
@@ -2006,7 +2042,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_trigger_patch/src/trigger_hooks.S:18"
+   "eu4_trigger_patch/src/trigger_hooks.S:20"
   ]
  },
  "0x97fab2": {
@@ -2031,7 +2067,7 @@
   "section": ".text",
   "uses": [
    "eu4_trigger_patch/src/profile.hpp:12",
-   "eu4_trigger_patch/src/trigger_hooks.S:92"
+   "eu4_trigger_patch/src/trigger_hooks.S:102"
   ]
  },
  "0x9d58c0": {
@@ -2039,7 +2075,16 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:944"
+   "eu4_country_patch/src/eu4_country_patch.cpp:945"
+  ]
+ },
+ "0x9f0140": {
+  "gog": "0x9ef120",
+  "how": "function",
+  "section": ".text",
+  "uses": [
+   "eu4_render_patch/src/eu4_render_patch.cpp:1014",
+   "eu4_render_patch/src/eu4_render_patch.cpp:1015"
   ]
  },
  "0x9f35c0": {
@@ -2047,7 +2092,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:938"
+   "eu4_country_patch/src/eu4_country_patch.cpp:939"
   ]
  },
  "0x9f38d1": {
@@ -2063,7 +2108,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:939",
+   "eu4_country_patch/src/eu4_country_patch.cpp:940",
    "eu4_load_patch/src/provreuse.inc:144"
   ]
  },
@@ -2072,7 +2117,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:941",
+   "eu4_country_patch/src/eu4_country_patch.cpp:942",
    "eu4_load_patch/src/provreuse.inc:145"
   ]
  },
@@ -2098,7 +2143,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:943",
+   "eu4_country_patch/src/eu4_country_patch.cpp:944",
    "eu4_load_patch/src/provfree.inc:14"
   ]
  },
@@ -2179,7 +2224,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:1600"
+   "eu4_country_patch/src/eu4_country_patch.cpp:1601"
   ]
  },
  "0x9fa230": {
@@ -2187,7 +2232,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:1599"
+   "eu4_country_patch/src/eu4_country_patch.cpp:1600"
   ]
  },
  "0x9fabe0": {
@@ -2195,8 +2240,8 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_knowledge_patch/src/eu4_knowledge_patch.cpp:242",
-   "eu4_knowledge_patch/src/eu4_knowledge_patch.cpp:249"
+   "eu4_knowledge_patch/src/eu4_knowledge_patch.cpp:243",
+   "eu4_knowledge_patch/src/eu4_knowledge_patch.cpp:250"
   ]
  },
  "0xa1d330": {
@@ -2204,7 +2249,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_knowledge_patch/src/eu4_knowledge_patch.cpp:260"
+   "eu4_knowledge_patch/src/eu4_knowledge_patch.cpp:261"
   ]
  },
  "0xa273a0": {
@@ -2220,7 +2265,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:1963"
+   "eu4_country_patch/src/eu4_country_patch.cpp:1964"
   ]
  },
  "0xa5f729": {
@@ -2228,7 +2273,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:1965"
+   "eu4_country_patch/src/eu4_country_patch.cpp:1966"
   ]
  },
  "0xa61900": {
@@ -2244,7 +2289,7 @@
   "how": "changed function 99%",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:1965"
+   "eu4_country_patch/src/eu4_country_patch.cpp:1966"
   ]
  },
  "0xa61aed": {
@@ -2252,7 +2297,7 @@
   "how": "changed function 99%",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:1965"
+   "eu4_country_patch/src/eu4_country_patch.cpp:1966"
   ]
  },
  "0xacaf40": {
@@ -2310,7 +2355,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:76"
+   "eu4_country_patch/src/eu4_country_patch.cpp:77"
   ]
  },
  "0xb89520": {
@@ -2318,7 +2363,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_menu_patch/src/eu4_menu_patch.cpp:350"
+   "eu4_menu_patch/src/eu4_menu_patch.cpp:391"
   ]
  },
  "0xb89560": {
@@ -2326,7 +2371,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_menu_patch/src/eu4_menu_patch.cpp:350"
+   "eu4_menu_patch/src/eu4_menu_patch.cpp:391"
   ]
  },
  "0xb89690": {
@@ -2334,7 +2379,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_menu_patch/src/eu4_menu_patch.cpp:351"
+   "eu4_menu_patch/src/eu4_menu_patch.cpp:392"
   ]
  },
  "0xb98200": {
@@ -2342,7 +2387,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:644",
+   "eu4_country_patch/src/eu4_country_patch.cpp:645",
    "eu4_trigger_patch/src/profile.hpp:13"
   ]
  },
@@ -2452,7 +2497,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_load_patch/src/eu4_load_patch.cpp:1274"
+   "eu4_load_patch/src/eu4_load_patch.cpp:1275"
   ]
  },
  "0xd7ae4e": {
@@ -2460,7 +2505,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_load_patch/src/eu4_load_patch.cpp:1314"
+   "eu4_load_patch/src/eu4_load_patch.cpp:1315"
   ]
  },
  "0xd84826": {
@@ -2468,7 +2513,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_load_patch/src/eu4_load_patch.cpp:1275"
+   "eu4_load_patch/src/eu4_load_patch.cpp:1276"
   ]
  },
  "0xda69e5": {
@@ -2476,7 +2521,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_load_patch/src/eu4_load_patch.cpp:1147"
+   "eu4_load_patch/src/eu4_load_patch.cpp:1148"
   ]
  },
  "0xda6a1d": {
@@ -2484,7 +2529,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_load_patch/src/eu4_load_patch.cpp:1148"
+   "eu4_load_patch/src/eu4_load_patch.cpp:1149"
   ]
  },
  "0xdb08c0": {
@@ -2492,7 +2537,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_load_patch/src/eu4_load_patch.cpp:107"
+   "eu4_load_patch/src/eu4_load_patch.cpp:108"
   ]
  },
  "0xdb090e": {
@@ -2500,7 +2545,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_load_patch/src/eu4_load_patch.cpp:109"
+   "eu4_load_patch/src/eu4_load_patch.cpp:110"
   ]
  },
  "0xdb0967": {
@@ -2508,7 +2553,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_load_patch/src/eu4_load_patch.cpp:110"
+   "eu4_load_patch/src/eu4_load_patch.cpp:111"
   ]
  },
  "0xdb1410": {
@@ -2516,7 +2561,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_load_patch/src/eu4_load_patch.cpp:108"
+   "eu4_load_patch/src/eu4_load_patch.cpp:109"
   ]
  },
  "0xdb1800": {
@@ -2524,7 +2569,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_load_patch/src/eu4_load_patch.cpp:111"
+   "eu4_load_patch/src/eu4_load_patch.cpp:112"
   ]
  },
  "0xdf5860": {
@@ -2532,7 +2577,7 @@
   "how": "changed function 100%",
   "section": ".text",
   "uses": [
-   "eu4_render_patch/src/eu4_render_patch.cpp:909"
+   "eu4_render_patch/src/eu4_render_patch.cpp:983"
   ]
  },
  "0xdf5ec8": {
@@ -2540,7 +2585,7 @@
   "how": "changed function 100%",
   "section": ".text",
   "uses": [
-   "eu4_render_patch/src/eu4_render_patch.cpp:393"
+   "eu4_render_patch/src/eu4_render_patch.cpp:456"
   ]
  },
  "0xdf5ed2": {
@@ -2548,7 +2593,7 @@
   "how": "changed function 100%",
   "section": ".text",
   "uses": [
-   "eu4_render_patch/src/eu4_render_patch.cpp:397"
+   "eu4_render_patch/src/eu4_render_patch.cpp:460"
   ]
  },
  "0xdf5ed9": {
@@ -2556,7 +2601,7 @@
   "how": "changed function 100%",
   "section": ".text",
   "uses": [
-   "eu4_render_patch/src/eu4_render_patch.cpp:398"
+   "eu4_render_patch/src/eu4_render_patch.cpp:461"
   ]
  },
  "0xdf5ee1": {
@@ -2564,7 +2609,7 @@
   "how": "changed function 100%",
   "section": ".text",
   "uses": [
-   "eu4_render_patch/src/eu4_render_patch.cpp:399"
+   "eu4_render_patch/src/eu4_render_patch.cpp:462"
   ]
  },
  "0xdffcf0": {
@@ -2572,7 +2617,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_menu_patch/src/eu4_menu_patch.cpp:338"
+   "eu4_menu_patch/src/eu4_menu_patch.cpp:379"
   ]
  },
  "0x1000000": {
@@ -2588,7 +2633,7 @@
   "how": "changed function 99%",
   "section": ".text",
   "uses": [
-   "eu4_menu_patch/src/eu4_menu_patch.cpp:347"
+   "eu4_menu_patch/src/eu4_menu_patch.cpp:388"
   ]
  },
  "0x10a6d00": {
@@ -2596,7 +2641,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_render_patch/src/eu4_render_patch.cpp:888"
+   "eu4_render_patch/src/eu4_render_patch.cpp:962"
   ]
  },
  "0x10a6d6a": {
@@ -2604,7 +2649,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_render_patch/src/eu4_render_patch.cpp:941"
+   "eu4_render_patch/src/eu4_render_patch.cpp:1039"
   ]
  },
  "0x10a7a90": {
@@ -2612,7 +2657,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_render_patch/src/eu4_render_patch.cpp:939"
+   "eu4_render_patch/src/eu4_render_patch.cpp:1037"
   ]
  },
  "0x10a7f82": {
@@ -2620,7 +2665,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_render_patch/src/eu4_render_patch.cpp:944"
+   "eu4_render_patch/src/eu4_render_patch.cpp:1042"
   ]
  },
  "0x10d23c0": {
@@ -2628,7 +2673,7 @@
   "how": "changed function 82%",
   "section": ".text",
   "uses": [
-   "eu4_menu_patch/src/eu4_menu_patch.cpp:341"
+   "eu4_menu_patch/src/eu4_menu_patch.cpp:382"
   ]
  },
  "0x10d2e80": {
@@ -2636,7 +2681,7 @@
   "how": "changed function 92%",
   "section": ".text",
   "uses": [
-   "eu4_menu_patch/src/eu4_menu_patch.cpp:331"
+   "eu4_menu_patch/src/eu4_menu_patch.cpp:372"
   ]
  },
  "0x10d5bc0": {
@@ -2644,7 +2689,7 @@
   "how": "changed function 98%",
   "section": ".text",
   "uses": [
-   "eu4_menu_patch/src/eu4_menu_patch.cpp:332"
+   "eu4_menu_patch/src/eu4_menu_patch.cpp:373"
   ]
  },
  "0x10eb5c0": {
@@ -2652,7 +2697,7 @@
   "how": "changed function 96%",
   "section": ".text",
   "uses": [
-   "eu4_menu_patch/src/eu4_menu_patch.cpp:343"
+   "eu4_menu_patch/src/eu4_menu_patch.cpp:384"
   ]
  },
  "0x10f0510": {
@@ -2660,7 +2705,7 @@
   "how": "changed function 96%",
   "section": ".text",
   "uses": [
-   "eu4_menu_patch/src/eu4_menu_patch.cpp:343"
+   "eu4_menu_patch/src/eu4_menu_patch.cpp:384"
   ]
  },
  "0x111dfd7": {
@@ -2668,7 +2713,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_menu_patch/src/eu4_menu_patch.cpp:330"
+   "eu4_menu_patch/src/eu4_menu_patch.cpp:371"
   ]
  },
  "0x111e000": {
@@ -2676,7 +2721,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_menu_patch/src/eu4_menu_patch.cpp:330"
+   "eu4_menu_patch/src/eu4_menu_patch.cpp:371"
   ]
  },
  "0x1133713": {
@@ -2684,7 +2729,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_load_patch/src/eu4_load_patch.cpp:1313"
+   "eu4_load_patch/src/eu4_load_patch.cpp:1314"
   ]
  },
  "0x11337c1": {
@@ -2692,7 +2737,16 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_load_patch/src/eu4_load_patch.cpp:1276"
+   "eu4_load_patch/src/eu4_load_patch.cpp:1277"
+  ]
+ },
+ "0x11c83d4": {
+  "gog": "0x11c2724",
+  "how": "changed function 99%",
+  "section": ".text",
+  "uses": [
+   "eu4_render_patch/src/eu4_render_patch.cpp:1015",
+   "eu4_render_patch/src/eu4_render_patch.cpp:1016"
   ]
  },
  "0x1248740": {
@@ -2700,8 +2754,8 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_menu_patch/src/eu4_menu_patch.cpp:334",
-   "eu4_menu_patch/src/eu4_menu_patch.cpp:338"
+   "eu4_menu_patch/src/eu4_menu_patch.cpp:375",
+   "eu4_menu_patch/src/eu4_menu_patch.cpp:379"
   ]
  },
  "0x12e4650": {
@@ -2717,7 +2771,7 @@
   "how": "changed function 100%",
   "section": ".text",
   "uses": [
-   "eu4_render_patch/src/eu4_render_patch.cpp:940"
+   "eu4_render_patch/src/eu4_render_patch.cpp:1038"
   ]
  },
  "0x1328885": {
@@ -2725,7 +2779,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_render_patch/src/eu4_render_patch.cpp:1009"
+   "eu4_render_patch/src/eu4_render_patch.cpp:1107"
   ]
  },
  "0x13289d1": {
@@ -2733,7 +2787,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_render_patch/src/eu4_render_patch.cpp:1009"
+   "eu4_render_patch/src/eu4_render_patch.cpp:1107"
   ]
  },
  "0x1328be7": {
@@ -2741,7 +2795,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_render_patch/src/eu4_render_patch.cpp:1009"
+   "eu4_render_patch/src/eu4_render_patch.cpp:1107"
   ]
  },
  "0x1329ba0": {
@@ -2749,7 +2803,7 @@
   "how": "changed function 99%",
   "section": ".text",
   "uses": [
-   "eu4_menu_patch/src/eu4_menu_patch.cpp:344"
+   "eu4_menu_patch/src/eu4_menu_patch.cpp:385"
   ]
  },
  "0x1329fda": {
@@ -2757,7 +2811,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_render_patch/src/eu4_render_patch.cpp:1009"
+   "eu4_render_patch/src/eu4_render_patch.cpp:1107"
   ]
  },
  "0x132a2f4": {
@@ -2765,7 +2819,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_render_patch/src/eu4_render_patch.cpp:1010"
+   "eu4_render_patch/src/eu4_render_patch.cpp:1108"
   ]
  },
  "0x132a6e8": {
@@ -2773,7 +2827,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_render_patch/src/eu4_render_patch.cpp:1010"
+   "eu4_render_patch/src/eu4_render_patch.cpp:1108"
   ]
  },
  "0x132a9a6": {
@@ -2781,7 +2835,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_render_patch/src/eu4_render_patch.cpp:1010"
+   "eu4_render_patch/src/eu4_render_patch.cpp:1108"
   ]
  },
  "0x132aef5": {
@@ -2789,7 +2843,7 @@
   "how": "changed function 100%",
   "section": ".text",
   "uses": [
-   "eu4_render_patch/src/eu4_render_patch.cpp:1010"
+   "eu4_render_patch/src/eu4_render_patch.cpp:1108"
   ]
  },
  "0x132e300": {
@@ -2797,7 +2851,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_render_patch/src/eu4_render_patch.cpp:1016"
+   "eu4_render_patch/src/eu4_render_patch.cpp:1114"
   ]
  },
  "0x132e94a": {
@@ -2805,7 +2859,7 @@
   "how": "changed function 99%",
   "section": ".text",
   "uses": [
-   "eu4_render_patch/src/eu4_render_patch.cpp:1010"
+   "eu4_render_patch/src/eu4_render_patch.cpp:1108"
   ]
  },
  "0x132ec8a": {
@@ -2813,7 +2867,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_render_patch/src/eu4_render_patch.cpp:1010"
+   "eu4_render_patch/src/eu4_render_patch.cpp:1108"
   ]
  },
  "0x132ef9a": {
@@ -2821,7 +2875,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_render_patch/src/eu4_render_patch.cpp:1010"
+   "eu4_render_patch/src/eu4_render_patch.cpp:1108"
   ]
  },
  "0x132f28f": {
@@ -2829,7 +2883,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_render_patch/src/eu4_render_patch.cpp:1011"
+   "eu4_render_patch/src/eu4_render_patch.cpp:1109"
   ]
  },
  "0x132f835": {
@@ -2837,7 +2891,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_render_patch/src/eu4_render_patch.cpp:1011"
+   "eu4_render_patch/src/eu4_render_patch.cpp:1109"
   ]
  },
  "0x132fb4f": {
@@ -2845,7 +2899,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_render_patch/src/eu4_render_patch.cpp:1011"
+   "eu4_render_patch/src/eu4_render_patch.cpp:1109"
   ]
  },
  "0x132fec4": {
@@ -2853,7 +2907,7 @@
   "how": "changed function 98%",
   "section": ".text",
   "uses": [
-   "eu4_render_patch/src/eu4_render_patch.cpp:1011"
+   "eu4_render_patch/src/eu4_render_patch.cpp:1109"
   ]
  },
  "0x13303a4": {
@@ -2861,7 +2915,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_render_patch/src/eu4_render_patch.cpp:1011"
+   "eu4_render_patch/src/eu4_render_patch.cpp:1109"
   ]
  },
  "0x133077d": {
@@ -2869,7 +2923,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_render_patch/src/eu4_render_patch.cpp:1011"
+   "eu4_render_patch/src/eu4_render_patch.cpp:1109"
   ]
  },
  "0x1330c15": {
@@ -2877,7 +2931,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_render_patch/src/eu4_render_patch.cpp:1011"
+   "eu4_render_patch/src/eu4_render_patch.cpp:1109"
   ]
  },
  "0x133157e": {
@@ -2885,7 +2939,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_render_patch/src/eu4_render_patch.cpp:1012"
+   "eu4_render_patch/src/eu4_render_patch.cpp:1110"
   ]
  },
  "0x1331bd4": {
@@ -2893,7 +2947,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_render_patch/src/eu4_render_patch.cpp:1012"
+   "eu4_render_patch/src/eu4_render_patch.cpp:1110"
   ]
  },
  "0x1331e47": {
@@ -2901,7 +2955,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_render_patch/src/eu4_render_patch.cpp:1012"
+   "eu4_render_patch/src/eu4_render_patch.cpp:1110"
   ]
  },
  "0x1332205": {
@@ -2909,7 +2963,7 @@
   "how": "changed function 100%",
   "section": ".text",
   "uses": [
-   "eu4_render_patch/src/eu4_render_patch.cpp:1012"
+   "eu4_render_patch/src/eu4_render_patch.cpp:1110"
   ]
  },
  "0x133524c": {
@@ -2917,7 +2971,7 @@
   "how": "changed function 100%",
   "section": ".text",
   "uses": [
-   "eu4_render_patch/src/eu4_render_patch.cpp:1012"
+   "eu4_render_patch/src/eu4_render_patch.cpp:1110"
   ]
  },
  "0x133662f": {
@@ -2925,7 +2979,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_render_patch/src/eu4_render_patch.cpp:1012"
+   "eu4_render_patch/src/eu4_render_patch.cpp:1110"
   ]
  },
  "0x1337101": {
@@ -2933,7 +2987,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_render_patch/src/eu4_render_patch.cpp:1012"
+   "eu4_render_patch/src/eu4_render_patch.cpp:1110"
   ]
  },
  "0x1337989": {
@@ -2941,7 +2995,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_render_patch/src/eu4_render_patch.cpp:1013"
+   "eu4_render_patch/src/eu4_render_patch.cpp:1111"
   ]
  },
  "0x1337e3f": {
@@ -2949,7 +3003,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_render_patch/src/eu4_render_patch.cpp:1013"
+   "eu4_render_patch/src/eu4_render_patch.cpp:1111"
   ]
  },
  "0x14321fc": {
@@ -2957,7 +3011,7 @@
   "how": "changed function 99%",
   "section": ".text",
   "uses": [
-   "eu4_load_patch/src/eu4_load_patch.cpp:1341"
+   "eu4_load_patch/src/eu4_load_patch.cpp:1342"
   ]
  },
  "0x14b36c0": {
@@ -2973,7 +3027,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_menu_patch/src/eu4_menu_patch.cpp:341"
+   "eu4_menu_patch/src/eu4_menu_patch.cpp:382"
   ]
  },
  "0x14c25a0": {
@@ -2997,7 +3051,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_menu_patch/src/eu4_menu_patch.cpp:348"
+   "eu4_menu_patch/src/eu4_menu_patch.cpp:389"
   ]
  },
  "0x14e9030": {
@@ -3005,7 +3059,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_menu_patch/src/eu4_menu_patch.cpp:347"
+   "eu4_menu_patch/src/eu4_menu_patch.cpp:388"
   ]
  },
  "0x14e9e16": {
@@ -3013,7 +3067,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_menu_patch/src/eu4_menu_patch.cpp:348"
+   "eu4_menu_patch/src/eu4_menu_patch.cpp:389"
   ]
  },
  "0x1504030": {
@@ -3021,7 +3075,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_alloc_patch/src/eu4_alloc_patch.cpp:473"
+   "eu4_alloc_patch/src/eu4_alloc_patch.cpp:487"
   ]
  },
  "0x153c790": {
@@ -3038,7 +3092,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_load_patch/src/eu4_load_patch.cpp:320"
+   "eu4_load_patch/src/eu4_load_patch.cpp:321"
   ]
  },
  "0x15f3f20": {
@@ -3046,7 +3100,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_render_patch/src/eu4_render_patch.cpp:497"
+   "eu4_render_patch/src/eu4_render_patch.cpp:560"
   ]
  },
  "0x1657e40": {
@@ -3062,7 +3116,7 @@
   "how": "byte pattern",
   "section": ".text",
   "uses": [
-   "eu4_menu_patch/src/eu4_menu_patch.cpp:333"
+   "eu4_menu_patch/src/eu4_menu_patch.cpp:374"
   ]
  },
  "0x1658cb0": {
@@ -3070,7 +3124,7 @@
   "how": null,
   "section": ".text",
   "uses": [
-   "eu4_menu_patch/src/eu4_menu_patch.cpp:336"
+   "eu4_menu_patch/src/eu4_menu_patch.cpp:377"
   ]
  },
  "0x1658d50": {
@@ -3078,7 +3132,7 @@
   "how": null,
   "section": ".text",
   "uses": [
-   "eu4_menu_patch/src/eu4_menu_patch.cpp:336"
+   "eu4_menu_patch/src/eu4_menu_patch.cpp:377"
   ]
  },
  "0x165b0c0": {
@@ -3086,7 +3140,7 @@
   "how": null,
   "section": ".text",
   "uses": [
-   "eu4_menu_patch/src/eu4_menu_patch.cpp:336"
+   "eu4_menu_patch/src/eu4_menu_patch.cpp:377"
   ]
  },
  "0x16faae0": {
@@ -3150,7 +3204,7 @@
   "how": "changed function 96%",
   "section": ".text",
   "uses": [
-   "eu4_load_patch/src/eu4_load_patch.cpp:823"
+   "eu4_load_patch/src/eu4_load_patch.cpp:824"
   ]
  },
  "0x1710a70": {
@@ -3182,7 +3236,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_render_patch/src/eu4_render_patch.cpp:236"
+   "eu4_render_patch/src/eu4_render_patch.cpp:299"
   ]
  },
  "0x17394f0": {
@@ -3190,7 +3244,7 @@
   "how": "byte pattern",
   "section": ".text",
   "uses": [
-   "eu4_alloc_patch/src/eu4_alloc_patch.cpp:470"
+   "eu4_alloc_patch/src/eu4_alloc_patch.cpp:484"
   ]
  },
  "0x175da20": {
@@ -3198,7 +3252,7 @@
   "how": "byte pattern",
   "section": ".text",
   "uses": [
-   "eu4_alloc_patch/src/eu4_alloc_patch.cpp:471"
+   "eu4_alloc_patch/src/eu4_alloc_patch.cpp:485"
   ]
  },
  "0x181f210": {
@@ -3254,7 +3308,7 @@
   "how": "instruction",
   "section": ".text",
   "uses": [
-   "eu4_load_patch/src/eu4_load_patch.cpp:591"
+   "eu4_load_patch/src/eu4_load_patch.cpp:592"
   ]
  },
  "0x1a07080": {
@@ -3262,7 +3316,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_load_patch/src/eu4_load_patch.cpp:590"
+   "eu4_load_patch/src/eu4_load_patch.cpp:591"
   ]
  },
  "0x1a073b0": {
@@ -3305,8 +3359,8 @@
   "section": ".text",
   "uses": [
    "eu4_ai_serial/src/tree_walk.cpp:446",
-   "eu4_alloc_patch/src/eu4_alloc_patch.cpp:469",
-   "eu4_menu_patch/src/eu4_menu_patch.cpp:340",
+   "eu4_alloc_patch/src/eu4_alloc_patch.cpp:483",
+   "eu4_menu_patch/src/eu4_menu_patch.cpp:381",
    "eu4_modifier_patch/src/merge_part.inc:29"
   ]
  },
@@ -3323,7 +3377,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_alloc_patch/src/eu4_alloc_patch.cpp:43"
+   "eu4_alloc_patch/src/eu4_alloc_patch.cpp:45"
   ]
  },
  "0x1a6833c": {
@@ -3331,7 +3385,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_alloc_patch/src/eu4_alloc_patch.cpp:38"
+   "eu4_alloc_patch/src/eu4_alloc_patch.cpp:40"
   ]
  },
  "0x1a6837c": {
@@ -3339,7 +3393,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_alloc_patch/src/eu4_alloc_patch.cpp:39"
+   "eu4_alloc_patch/src/eu4_alloc_patch.cpp:41"
   ]
  },
  "0x1a6989c": {
@@ -3347,7 +3401,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_alloc_patch/src/eu4_alloc_patch.cpp:40"
+   "eu4_alloc_patch/src/eu4_alloc_patch.cpp:42"
   ]
  },
  "0x1a6dd98": {
@@ -3355,7 +3409,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_alloc_patch/src/eu4_alloc_patch.cpp:41"
+   "eu4_alloc_patch/src/eu4_alloc_patch.cpp:43"
   ]
  },
  "0x1a706f4": {
@@ -3363,7 +3417,7 @@
   "how": "function",
   "section": ".text",
   "uses": [
-   "eu4_alloc_patch/src/eu4_alloc_patch.cpp:42"
+   "eu4_alloc_patch/src/eu4_alloc_patch.cpp:44"
   ]
  },
  "0x1ac7e77": {
@@ -3396,7 +3450,7 @@
   "how": "vtable slot",
   "section": ".rdata",
   "uses": [
-   "eu4_load_patch/src/eu4_load_patch.cpp:589"
+   "eu4_load_patch/src/eu4_load_patch.cpp:590"
   ]
  },
  "0x1c1d8c0": {
@@ -3455,7 +3509,7 @@
   "how": "between references",
   "section": ".rdata",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:1167"
+   "eu4_country_patch/src/eu4_country_patch.cpp:1168"
   ]
  },
  "0x1c3b030": {
@@ -3471,7 +3525,7 @@
   "how": "vtable slot (neighbours)",
   "section": ".rdata",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:1167"
+   "eu4_country_patch/src/eu4_country_patch.cpp:1168"
   ]
  },
  "0x1c3cdb8": {
@@ -3579,7 +3633,7 @@
   "how": null,
   "section": ".rdata",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:1167"
+   "eu4_country_patch/src/eu4_country_patch.cpp:1168"
   ]
  },
  "0x1c42e20": {
@@ -3627,7 +3681,7 @@
   "how": "vtable slot",
   "section": ".rdata",
   "uses": [
-   "eu4_menu_patch/src/eu4_menu_patch.cpp:331"
+   "eu4_menu_patch/src/eu4_menu_patch.cpp:372"
   ]
  },
  "0x1d5a8f8": {
@@ -3635,7 +3689,7 @@
   "how": "vtable slot",
   "section": ".rdata",
   "uses": [
-   "eu4_menu_patch/src/eu4_menu_patch.cpp:332"
+   "eu4_menu_patch/src/eu4_menu_patch.cpp:373"
   ]
  },
  "0x1d6c620": {
@@ -3643,7 +3697,7 @@
   "how": "vtable slot",
   "section": ".rdata",
   "uses": [
-   "eu4_menu_patch/src/eu4_menu_patch.cpp:334"
+   "eu4_menu_patch/src/eu4_menu_patch.cpp:375"
   ]
  },
  "0x1d9c998": {
@@ -3651,7 +3705,7 @@
   "how": "vtable slot",
   "section": ".rdata",
   "uses": [
-   "eu4_load_patch/src/eu4_load_patch.cpp:319"
+   "eu4_load_patch/src/eu4_load_patch.cpp:320"
   ]
  },
  "0x1da1d40": {
@@ -3659,7 +3713,7 @@
   "how": "reference",
   "section": ".rdata",
   "uses": [
-   "eu4_render_patch/src/eu4_render_patch.cpp:495"
+   "eu4_render_patch/src/eu4_render_patch.cpp:558"
   ]
  },
  "0x1da1d98": {
@@ -3667,7 +3721,7 @@
   "how": "vtable slot",
   "section": ".rdata",
   "uses": [
-   "eu4_render_patch/src/eu4_render_patch.cpp:496"
+   "eu4_render_patch/src/eu4_render_patch.cpp:559"
   ]
  },
  "0x1da6d38": {
@@ -3675,7 +3729,7 @@
   "how": null,
   "section": ".rdata",
   "uses": [
-   "eu4_menu_patch/src/eu4_menu_patch.cpp:333"
+   "eu4_menu_patch/src/eu4_menu_patch.cpp:374"
   ]
  },
  "0x1dbf7d8": {
@@ -3740,7 +3794,7 @@
   "how": "reference",
   "section": ".data",
   "uses": [
-   "eu4_load_patch/src/eu4_load_patch.cpp:825"
+   "eu4_load_patch/src/eu4_load_patch.cpp:826"
   ]
  },
  "0x233d850": {
@@ -3748,7 +3802,7 @@
   "how": "reference",
   "section": ".data",
   "uses": [
-   "eu4_alloc_patch/src/eu4_alloc_patch.cpp:428"
+   "eu4_alloc_patch/src/eu4_alloc_patch.cpp:442"
   ]
  },
  "0x233d8a4": {
@@ -3756,8 +3810,8 @@
   "how": "reference",
   "section": ".data",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:647",
-   "eu4_knowledge_patch/src/eu4_knowledge_patch.cpp:172"
+   "eu4_country_patch/src/eu4_country_patch.cpp:648",
+   "eu4_knowledge_patch/src/eu4_knowledge_patch.cpp:173"
   ]
  },
  "0x233d8d0": {
@@ -3766,8 +3820,8 @@
   "section": ".data",
   "uses": [
    "eu4_ai_serial/src/tree_walk.cpp:26",
-   "eu4_country_patch/src/eu4_country_patch.cpp:648",
-   "eu4_country_patch/src/eu4_country_patch.cpp:1226"
+   "eu4_country_patch/src/eu4_country_patch.cpp:649",
+   "eu4_country_patch/src/eu4_country_patch.cpp:1227"
   ]
  },
  "0x233d8d8": {
@@ -3775,8 +3829,8 @@
   "how": "reference",
   "section": ".data",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:647",
-   "eu4_knowledge_patch/src/eu4_knowledge_patch.cpp:173"
+   "eu4_country_patch/src/eu4_country_patch.cpp:648",
+   "eu4_knowledge_patch/src/eu4_knowledge_patch.cpp:174"
   ]
  },
  "0x233d8dc": {
@@ -3784,8 +3838,8 @@
   "how": "reference",
   "section": ".data",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:647",
-   "eu4_knowledge_patch/src/eu4_knowledge_patch.cpp:173"
+   "eu4_country_patch/src/eu4_country_patch.cpp:648",
+   "eu4_knowledge_patch/src/eu4_knowledge_patch.cpp:174"
   ]
  },
  "0x233d911": {
@@ -3793,7 +3847,7 @@
   "how": "reference",
   "section": ".data",
   "uses": [
-   "eu4_menu_patch/src/eu4_menu_patch.cpp:352"
+   "eu4_menu_patch/src/eu4_menu_patch.cpp:393"
   ]
  },
  "0x233fe50": {
@@ -3801,7 +3855,7 @@
   "how": "reference",
   "section": ".data",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:67"
+   "eu4_country_patch/src/eu4_country_patch.cpp:68"
   ]
  },
  "0x233fe58": {
@@ -3809,7 +3863,7 @@
   "how": "reference",
   "section": ".data",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:66"
+   "eu4_country_patch/src/eu4_country_patch.cpp:67"
   ]
  },
  "0x233fe78": {
@@ -3817,11 +3871,11 @@
   "how": "reference",
   "section": ".data",
   "uses": [
-   "eu4_country_patch/src/eu4_country_patch.cpp:65",
-   "eu4_country_patch/src/eu4_country_patch.cpp:946",
+   "eu4_country_patch/src/eu4_country_patch.cpp:66",
+   "eu4_country_patch/src/eu4_country_patch.cpp:947",
    "eu4_det_patch/src/eu4_det_patch.cpp:23",
    "eu4_knowledge_patch/src/profile.hpp:28",
-   "eu4_menu_patch/src/eu4_menu_patch.cpp:349",
+   "eu4_menu_patch/src/eu4_menu_patch.cpp:390",
    "eu4_save_patch/src/eu4_save_patch.cpp:42"
   ]
  },
@@ -3830,7 +3884,7 @@
   "how": "reference",
   "section": ".data",
   "uses": [
-   "eu4_menu_patch/src/eu4_menu_patch.cpp:349"
+   "eu4_menu_patch/src/eu4_menu_patch.cpp:390"
   ]
  },
  "0x233fed8": {
@@ -3838,7 +3892,7 @@
   "how": "reference",
   "section": ".data",
   "uses": [
-   "eu4_menu_patch/src/eu4_menu_patch.cpp:349"
+   "eu4_menu_patch/src/eu4_menu_patch.cpp:390"
   ]
  },
  "0x2340010": {
@@ -3846,7 +3900,7 @@
   "how": "reference",
   "section": ".data",
   "uses": [
-   "eu4_menu_patch/src/eu4_menu_patch.cpp:350"
+   "eu4_menu_patch/src/eu4_menu_patch.cpp:391"
   ]
  },
  "0x23494b0": {
@@ -3878,7 +3932,7 @@
   "how": "reference",
   "section": ".data",
   "uses": [
-   "eu4_load_patch/src/eu4_load_patch.cpp:826"
+   "eu4_load_patch/src/eu4_load_patch.cpp:827"
   ]
  },
  "0x242bd80": {
