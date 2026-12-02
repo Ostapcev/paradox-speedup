@@ -163,11 +163,16 @@ void install(HMODULE module) {
     cb_ret = reinterpret_cast<std::uintptr_t>(splug::rva(0x1406f16c0));
     const auto orig = reinterpret_cast<std::uint64_t>(cb_f);
     const auto hook = reinterpret_cast<std::uint64_t>(&lz_cb_h);
+    const std::uint32_t slot_off = splug::off(0x48, 0x50);  // в 4.6.x перед ним добавлена ещё одна виртуальная функция
+    // вызов перед cb_ret: call qword ptr [r9 + слот]
+    const std::uint8_t call[4] = {0x41, 0xff, 0x51, static_cast<std::uint8_t>(slot_off)};
+    const bool call_ok = cb_f && cb_ret && std::memcmp(reinterpret_cast<const void*>(cb_ret - 4), call, 4) == 0;
     int ok = 0;
     for (std::uint64_t vt : vts) {
-        auto* slot = splug::rva<std::uint64_t>(vt + 0x48);
-        if (*slot != orig) {
-            splug::log("cb: vtable %llx slot +0x48 differs, skipped", static_cast<unsigned long long>(vt));
+        auto* table = splug::rva(vt);  // в таблицах перевода — сама vtable, без смещения слота
+        auto* slot = reinterpret_cast<std::uint64_t*>(table ? table + slot_off : nullptr);
+        if (!slot || !call_ok || *slot != orig) {
+            splug::log("cb: vtable %llx slot +0x%x differs, skipped", static_cast<unsigned long long>(vt), slot_off);
             continue;
         }
         if (splug::write_bytes(slot, &hook, 8)) ++ok;

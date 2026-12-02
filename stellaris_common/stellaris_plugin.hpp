@@ -81,15 +81,44 @@ inline const char* mode_name(Mode m) {
 template <class T = std::uint8_t>
 inline T* rva(std::uint64_t value) noexcept {
     if (value >= kImageBase) value -= kImageBase;
-    return reinterpret_cast<T*>(state().image + value);
+    if (value == 0) return reinterpret_cast<T*>(state().image);  // база образа
+    // На перенесённых сборках (4.6.0 и далее) адрес проходит через таблицу переноса;
+    // адрес вне таблицы даёт nullptr — плагин обязан отказаться (см. bytes_match).
+    const std::uintptr_t mapped = stellarisbuild::rva(value);
+    if (!mapped) return nullptr;
+    return reinterpret_cast<T*>(state().image + mapped);
 }
 
 template <std::size_t N>
 inline bool bytes_match(std::uint64_t site, const std::uint8_t (&expected)[N]) noexcept {
-    return std::memcmp(rva(site), expected, N) == 0;
+    if (site >= kImageBase) site -= kImageBase;
+    return stellarisbuild::code_matches(state().image, site, expected, N);
+}
+
+// Build-dependent struct field offset. Сдвиг свой у каждой структуры: система и корабль +0xc0,
+// состояние игры [14311b708] -0x210 (день +0xc4 на месте); полный список — stellaris_port/tools/check_fields.py.
+// Пример: в 4.6.0 в объект системы перед полем гиперлиний
+// добавили 0xc0 байт (lanes: 0x590 -> 0x650, count: 0x59c -> 0x65c, flag: 0x5bc -> 0x67c).
+// На эталонной 4.5.4 и неизвестных сборках — эталонное значение.
+inline std::uint32_t off(std::uint32_t ref, std::uint32_t ported) noexcept {
+    // 4.6.1 держит эти поля там же, где 4.6.0 (check_fields.py дал один и тот же список)
+    const auto build = stellarisbuild::detect_build();
+    return build == stellarisbuild::Build::v460 || build == stellarisbuild::Build::v461 ? ported : ref;
+}
+
+// Сверка смещения поля с кодом игры: по адресу site+delta стоит инструкция op с disp32 == field.
+// bytes_match сверяет только заданные байты, а поля структур между сборками сдвигаются (у каждой
+// структуры — по-своему): плагин, который сам читает поле, обязан проверить его этим способом.
+// delta должна совпадать во всех сборках.
+template <std::size_t N>
+inline bool field_matches(std::uint64_t site, std::size_t delta, const std::uint8_t (&op)[N],
+                          std::uint32_t field) noexcept {
+    const std::uint8_t* p = rva(site);
+    return p && std::memcmp(p + delta, op, N) == 0 && std::memcmp(p + delta + N, &field, 4) == 0;
 }
 
 inline bool write_bytes(void* at, const void* data, std::size_t size) noexcept {
+    if (!at) return false;  // адрес не перенесён на текущую сборку — ничего не меняем
     DWORD old = 0;
     if (!VirtualProtect(at, size, PAGE_EXECUTE_READWRITE, &old)) return false;
     std::memcpy(at, data, size);

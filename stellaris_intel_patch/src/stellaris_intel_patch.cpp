@@ -50,6 +50,7 @@ std::int64_t ssi_enabled = 0;   // 1 — отвечать таблицей (mode
 std::int64_t ssi_shadow = 0;    // 1 — считать оба и сравнивать
 std::uint64_t ssi_found = 0;    // 1406ef55a
 std::uint64_t ssi_missing = 0;  // 1406ef55f
+std::uint64_t ssi_field = 0x2808;  // список в объекте страны (4.6.x: 0x2c88)
 bool ssi_contains(const std::uint8_t* obj, std::uint32_t id);
 void intel_scan_stub();
 std::int64_t ssb_enabled = 0;   // поиск 14071cbb0: 4 — галоп от прошлой позиции, 1 — хеш-таблица, 0 — как в игре
@@ -88,7 +89,8 @@ __attribute__((naked)) void intel_scan_stub() {
         "    push r11\n"
         "    sub rsp, 0x20\n"
         "    mov rcx, qword ptr [r15 + 0x18]\n"
-        "    mov rcx, qword ptr [rcx + 0x2808]\n"
+        "    mov rax, qword ptr [rip + ssi_field]\n"
+        "    mov rcx, qword ptr [rcx + rax]\n"
         "    mov edx, dword ptr [rbx + 8]\n"
         "    call ssi_contains\n"
         "    add rsp, 0x20\n"
@@ -127,6 +129,10 @@ constexpr std::uint64_t kBsFalse = 0x14071ccaf;
 // 14071cc27: movsxd r11, [rdi+0x19a4]; mov rsi, [rdi+0x1998]
 constexpr std::uint8_t kBsBytes[] = {0x4c, 0x63, 0x9f, 0xa4, 0x19, 0x00, 0x00,
                                      0x48, 0x8b, 0xb7, 0x98, 0x19, 0x00, 0x00};
+// то же в 4.6.x: поля +0x1e24 и +0x1e18, остальная функция без изменений
+constexpr std::uint8_t kBsBytes46[] = {0x4c, 0x63, 0x9f, 0x24, 0x1e, 0x00, 0x00,
+                                       0x48, 0x8b, 0xb7, 0x18, 0x1e, 0x00, 0x00};
+std::uint32_t bs_count_off = 0x19a4, bs_data_off = 0x1998;
 
 struct BsEntry {
     std::uint64_t pad;
@@ -423,7 +429,19 @@ void install(HMODULE module) {
                static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(&ssi_enabled) -
                                                reinterpret_cast<std::uintptr_t>(module)));
     if (mode == splug::Mode::off) return;
-    if (!splug::bytes_match(0x1406ef511, kScanBytes) || !splug::bytes_match(kCountry, kCountryPrologue)) {
+    ssi_field = splug::off(0x2808, 0x2c88);
+    bs_count_off = splug::off(0x19a4, 0x1e24);
+    bs_data_off = splug::off(0x1998, 0x1e18);
+    const bool ported = bs_count_off != 0x19a4;
+    // 4.6.x: проход тот же, другое только смещение поля в его середине
+    constexpr std::uint8_t kLoadOp[] = {0x48, 0x8b, 0x80};
+    const auto image = splug::state().image;
+    const bool scan_ok =
+        ported ? stellarisbuild::code_matches(image, 0x6ef511, kScanBytes, 0x13) &&
+                     splug::field_matches(0x1406ef511, 0x13, kLoadOp, static_cast<std::uint32_t>(ssi_field)) &&
+                     stellarisbuild::code_matches(image, 0x6ef52b, kScanBytes + 0x1a, sizeof(kScanBytes) - 0x1a)
+               : splug::bytes_match(0x1406ef511, kScanBytes);
+    if (!scan_ok || !splug::bytes_match(kCountry, kCountryPrologue)) {
         splug::log("REFUSED: bytes differ; no bytes changed");
         return;
     }
@@ -460,7 +478,7 @@ void install(HMODULE module) {
                static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(&ssb_enabled) -
                                                reinterpret_cast<std::uintptr_t>(module)));
     if (bmode == splug::Mode::off) return;
-    if (!splug::bytes_match(kBsearch, kBsBytes)) {
+    if (ported ? !splug::bytes_match(kBsearch, kBsBytes46) : !splug::bytes_match(kBsearch, kBsBytes)) {
         splug::log("bsearch REFUSED: bytes differ; not changed");
         return;
     }
@@ -529,8 +547,8 @@ extern "C" bool ssi_contains(const std::uint8_t* obj, std::uint32_t id) {
 extern "C" bool ssb_contains(const std::uint8_t* obj, std::int32_t key, std::uint32_t sub) {
     int count;
     const BsEntry* data;
-    std::memcpy(&count, obj + 0x19a4, 4);
-    std::memcpy(&data, obj + 0x1998, 8);
+    std::memcpy(&count, obj + bs_count_off, 4);
+    std::memcpy(&data, obj + bs_data_off, 8);
     if (count <= 0) return false;
     if (!ssb_enabled && !ssb_shadow) return bs_original(data, count, key, sub);
     Cache& c = *cache();

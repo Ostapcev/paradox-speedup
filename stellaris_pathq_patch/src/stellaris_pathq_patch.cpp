@@ -47,6 +47,9 @@ void spq_day_stub();
 std::int64_t spq_pf = 0;            // сколько гиперлиний снятой системы предвыбирать (0 — выкл.)
 std::uint64_t spq_gtab = 0;         // адрес глобала таблицы систем по id (14311bed8)
 std::uint64_t spq_pf_resume = 0;    // 14076bdf0
+std::uint64_t spq_off_lanes = 0;    // offset списка гиперлиний в объекте системы (4.5.4: 0x590, 4.6.0: 0x650)
+std::uint64_t spq_off_count = 0;    // offset счётчика гиперлиний (4.5.4: 0x59c, 4.6.0: 0x65c)
+std::uint64_t spq_off_flag = 0;     // offset флага доп. связей (4.5.4: 0x5bc, 4.6.0: 0x67c)
 void spq_pf_stub();
 std::int64_t spq_batch = 0;         // 1 — пары пути в кэш одним проходом под одной блокировкой
 std::uint64_t spq_pairs_resume = 0; // 1407776b8 (после цикла пар)
@@ -77,9 +80,10 @@ __attribute__((naked)) void spq_pairs_stub() {
         ".att_syntax\n");
 }
 
-// вход jmp из 14076bde9 (Дейкстра, снята вершина): rcx = система, на месте — cmp [rcx+0x5bc],0.
-// Предвыборка соседей: для первых spq_pf гиперлиний [rcx+0x590] (шаг 0x20, id на +8) — объект
-// соседней системы (+0, +0x590, +0x5bc). Регистры и флаги как в игре; порядок работы тот же.
+// вход jmp из 14076bde9 (Дейкстра, снята вершина): rcx = система, на месте — cmp [rcx+off_flag],0.
+// Предвыборка соседей: для первых spq_pf гиперлиний [rcx+off_lanes] (шаг 0x20, id на +8) — объект
+// соседней системы (+0, +off_lanes, +off_flag). Регистры и флаги как в игре; порядок работы тот же.
+// Offset'ы зависят от сборки (4.6.0: +0xc0) и берутся из spq_off_*.
 __attribute__((naked)) void spq_pf_stub() {
     asm volatile(
         ".intel_syntax noprefix\n"
@@ -96,12 +100,14 @@ __attribute__((naked)) void spq_pf_stub() {
         "    mov r10, qword ptr [r10]\n"
         "    test r10, r10\n"
         "    jz 9f\n"
-        "    movsxd r11, dword ptr [rcx + 0x59c]\n"
+        "    mov rdx, qword ptr [rip + spq_off_count]\n"
+        "    movsxd r11, dword ptr [rcx + rdx]\n"
         "    cmp r11, r9\n"
         "    cmovg r11, r9\n"
         "    test r11, r11\n"
         "    jle 9f\n"
-        "    mov r8, qword ptr [rcx + 0x590]\n"
+        "    mov rdx, qword ptr [rip + spq_off_lanes]\n"
+        "    mov r8, qword ptr [rcx + rdx]\n"
         "1:\n"
         "    mov eax, dword ptr [r8 + 8]\n"
         "    and eax, 0xffffff\n"
@@ -113,8 +119,10 @@ __attribute__((naked)) void spq_pf_stub() {
         "    test rdx, rdx\n"
         "    jz 2f\n"
         "    prefetcht0 byte ptr [rdx]\n"
-        "    prefetcht0 byte ptr [rdx + 0x590]\n"
-        "    prefetcht0 byte ptr [rdx + 0x5bc]\n"
+        "    mov rax, qword ptr [rip + spq_off_lanes]\n"
+        "    prefetcht0 byte ptr [rdx + rax]\n"
+        "    mov rax, qword ptr [rip + spq_off_flag]\n"
+        "    prefetcht0 byte ptr [rdx + rax]\n"
         "2:\n"
         "    add r8, 0x20\n"
         "    dec r11\n"
@@ -126,7 +134,10 @@ __attribute__((naked)) void spq_pf_stub() {
         "    pop r8\n"
         "    pop rdx\n"
         "    pop rax\n"
-        "    cmp dword ptr [rcx + 0x5bc], 0\n"
+        "    push rax\n"
+        "    mov rax, qword ptr [rip + spq_off_flag]\n"
+        "    cmp dword ptr [rcx + rax], 0\n"
+        "    pop rax\n"
         "    jmp qword ptr [rip + spq_pf_resume]\n"
         ".att_syntax\n");
 }
@@ -326,9 +337,16 @@ void install_prefetch(HMODULE module, int lanes) {
         return;
     }
     spq_pf = lanes;
+    std::uint8_t* site = splug::rva(kSite);
+    if (!site || !splug::rva(kResume) || !splug::rva(kGlobalTable)) {
+        splug::log("prefetch REFUSED: sites unmapped on this build; not changed");
+        return;
+    }
     spq_gtab = reinterpret_cast<std::uint64_t>(splug::rva(kGlobalTable));
     spq_pf_resume = reinterpret_cast<std::uint64_t>(splug::rva(kResume));
-    std::uint8_t* site = splug::rva(kSite);
+    spq_off_lanes = splug::off(0x590, 0x650);
+    spq_off_count = splug::off(0x59c, 0x65c);
+    spq_off_flag = splug::off(0x5bc, 0x67c);
     std::uint8_t* tramp = splug::allocate_near(reinterpret_cast<std::uintptr_t>(site));
     if (!tramp) {
         splug::log("prefetch REFUSED: no memory near site");
@@ -568,6 +586,10 @@ void install_batch(HMODULE module, int on) {
         splug::log("batch REFUSED: bytes differ; not changed");
         return;
     }
+    if (!splug::rva(0x14077bd80) || !splug::rva(0x1407776b8) || !splug::rva(0x14077739b)) {
+        splug::log("batch REFUSED: sites unmapped on this build; not changed");
+        return;
+    }
     insert_fn = reinterpret_cast<InsertFn>(splug::rva(0x14077bd80));
     spq_pairs_resume = reinterpret_cast<std::uint64_t>(splug::rva(0x1407776b8));
     spq_pairs_orig = reinterpret_cast<std::uint64_t>(splug::rva(0x14077739b));
@@ -591,6 +613,11 @@ void install(HMODULE module) {
     const bool shadow = mode == L"shadow";
     if (!splug::bytes_match(kQuery, kPrologue) || (shadow && !splug::bytes_match(kDay, kDayPrologue))) {
         splug::log("REFUSED: prologue bytes differ; no bytes changed");
+        return;
+    }
+    if (!splug::rva(kQuery) || !splug::rva(kQueryBody) ||
+        (shadow && (!splug::rva(kDay) || !splug::rva(kDayBody)))) {
+        splug::log("REFUSED: query/day sites unmapped on this build; no bytes changed");
         return;
     }
     // переходник: исходные 15 байт пролога + jmp [rip+0] на 14076681f

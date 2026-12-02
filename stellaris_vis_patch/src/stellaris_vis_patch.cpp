@@ -38,6 +38,7 @@ std::uint64_t vis_1da50(void* a, std::uint64_t b, void* c, void* d);
 std::uint64_t vsp_resume = 0;  // 14074fe3e
 bool vis_contains(const std::uint8_t* country, std::uint32_t id, std::int64_t index);
 void vsp_stub();
+void vsp_stub46();
 }
 
 // вход jmp с 14074fe0b: rsp как в теле 14074fa80 (≡ 0 mod 16), [rsp+0x78] — индекс системы
@@ -58,6 +59,25 @@ __attribute__((naked)) void vsp_stub() {
         ".att_syntax\n");
 }
 
+// 4.6.x: страна r13, флаги r15w; [rsp+0x80] — указатель внутри списка систем галактики (растёт по ходу
+// обхода, к новому обходу возвращается в начало, поэтому годится вместо индекса)
+__attribute__((naked)) void vsp_stub46() {
+    asm volatile(
+        ".intel_syntax noprefix\n"
+        "    mov rcx, r13\n"
+        "    mov edx, r9d\n"
+        "    mov r8, qword ptr [rsp + 0x80]\n"
+        "    sub rsp, 0x20\n"
+        "    call vis_contains\n"
+        "    add rsp, 0x20\n"
+        "    test al, al\n"
+        "    je 1f\n"
+        "    or r15w, 8\n"
+        "1:\n"
+        "    jmp qword ptr [rip + vsp_resume]\n"
+        ".att_syntax\n");
+}
+
 namespace {
 
 constexpr std::uint64_t kSite = 0x14074fe0b;
@@ -67,6 +87,16 @@ constexpr std::uint8_t kSiteBytes[] = {0x48, 0x63, 0x85, 0xec, 0x00, 0x00, 0x00,
                                        0x39, 0x08, 0x74, 0x10, 0xff, 0xc2, 0x48, 0xff, 0xc1, 0x48, 0x83,
                                        0xc0, 0x04, 0x49, 0x3b, 0xc8, 0x7c, 0xed, 0xeb, 0x09, 0x83, 0xfa,
                                        0xff, 0x74, 0x04, 0x66, 0x83, 0xce, 0x08};
+
+constexpr std::uint8_t kSiteBytes46[] = {0x49, 0x63, 0x85, 0xec, 0x00, 0x00, 0x00, 0x85, 0xc0, 0x7e, 0x29,
+                                         0x4c, 0x8b, 0xc0, 0x49, 0x8b, 0x85, 0xe0, 0x00, 0x00, 0x00, 0x44,
+                                         0x39, 0x08, 0x74, 0x10, 0xff, 0xc2, 0x48, 0xff, 0xc1, 0x48, 0x83,
+                                         0xc0, 0x04, 0x49, 0x3b, 0xc8, 0x7c, 0xed, 0xeb, 0x0a, 0x83, 0xfa,
+                                         0xff, 0x74, 0x05, 0x66, 0x41, 0x83, 0xcf, 0x08};
+// 4.6.x: mov rcx, [rsp+0x80]; add rcx, 4; mov [rsp+0x80], rcx — шаг обхода
+constexpr std::uint8_t kStep46[] = {0x48, 0x8b, 0x8c, 0x24, 0x80, 0x00, 0x00, 0x00, 0x48, 0x83, 0xc1, 0x04,
+                                    0x48, 0x89, 0x8c, 0x24, 0x80, 0x00, 0x00, 0x00};
+constexpr std::size_t kStepDelta46 = 0xdb;  // от kSite
 
 struct Set {
     const std::uint8_t* country = nullptr;
@@ -182,7 +212,13 @@ void install(HMODULE module) {
                static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(&vsp_mode) -
                                                reinterpret_cast<std::uintptr_t>(module)));
     if (mode == splug::Mode::off) return;
-    if (!splug::bytes_match(kSite, kSiteBytes)) {
+    const bool ported = splug::off(0, 1) != 0;
+    const std::size_t site_len = ported ? sizeof(kSiteBytes46) : sizeof(kSiteBytes);
+    const std::uint8_t* mapped = splug::rva(kSite);
+    if (ported ? !splug::bytes_match(kSite, kSiteBytes46) || !mapped ||
+                     std::memcmp(mapped + kStepDelta46, kStep46, sizeof(kStep46)) != 0 ||
+                     splug::rva(kResume) != mapped + site_len
+               : !splug::bytes_match(kSite, kSiteBytes)) {
         splug::log("REFUSED: bytes differ; no bytes changed");
         return;
     }
@@ -193,7 +229,7 @@ void install(HMODULE module) {
         return;
     }
     const std::uint8_t jmp[6] = {0xff, 0x25, 0, 0, 0, 0};
-    const auto target = reinterpret_cast<std::uint64_t>(&vsp_stub);
+    const auto target = reinterpret_cast<std::uint64_t>(ported ? &vsp_stub46 : &vsp_stub);
     std::memcpy(page, jmp, 6);
     std::memcpy(page + 6, &target, 8);
     DWORD old = 0;
@@ -206,17 +242,17 @@ void install(HMODULE module) {
     }
     vsp_resume = reinterpret_cast<std::uint64_t>(splug::rva(kResume));
     vsp_mode = mode == splug::Mode::on ? 1 : 2;
-    std::uint8_t patch[sizeof(kSiteBytes)];
+    std::uint8_t patch[sizeof(kSiteBytes46)];
     std::memset(patch, 0x90, sizeof(patch));
     patch[0] = 0xe9;
     const std::int32_t rel = static_cast<std::int32_t>(d);
     std::memcpy(patch + 1, &rel, 4);
-    if (!splug::write_bytes(site, patch, sizeof(patch))) {
+    if (!splug::write_bytes(site, patch, site_len)) {
         vsp_mode = 0;
         splug::log("FAILED: cannot write jump");
         return;
     }
-    FlushInstructionCache(GetCurrentProcess(), site, sizeof(patch));
+    FlushInstructionCache(GetCurrentProcess(), site, site_len);
     splug::log("installed at %llx, mode %lld", static_cast<unsigned long long>(kSite), static_cast<long long>(vsp_mode));
     const auto mode16 = splug::ini_mode(L"vis", L"lists16", L"off");
     if (mode16 == splug::Mode::off) return;

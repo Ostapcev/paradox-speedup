@@ -17,8 +17,9 @@
 //   2) параллельно: точный A* игры (pathemu::AStar) для каждой пары из Q -> путь;
 //   3) последовательно в порядке игры по Q: пара ещё не накрыта -> «вызов»: все пары из Q на её
 //      пути накрываются, hops = разница позиций (последний писатель побеждает).
-// Предпосылки (проверяются вызывающим кодом): стоимости гиперлиний > 0; A* игры находит
-// кратчайший путь (эвристика допустима) — для Q это сверяется здесь же (Stats::astar_not_shortest).
+// Предпосылки (проверяются вызывающим кодом): стоимости гиперлиний неотрицательны — цель, до
+// которой кратчайший путь идёт через линию стоимости 0 (z_), уходит в Q, как неоднозначная; A* игры
+// находит кратчайший путь (эвристика допустима) — для Q это сверяется здесь же (Stats::astar_not_shortest).
 #pragma once
 
 #include <windows.h>
@@ -67,7 +68,7 @@ inline void parallel_for(int count, int threads, F&& body) {
 
 class Row {
 public:
-    explicit Row(int n) : d_(n), minh_(n), maxh_(n) { order_.reserve(n); }
+    explicit Row(int n) : d_(n), minh_(n), maxh_(n), z_(n) { order_.reserve(n); }
 
     // Заполняет строку s (t > s). Неоднозначные t добавляет в q (по возрастанию t).
     void compute(const Graph& gr, Matrix& m, int s, std::vector<int>& q) {
@@ -92,11 +93,23 @@ public:
                 }
             }
         }
-        for (int v : order_) { minh_[v] = INT_MAX; maxh_[v] = -1; }
+        // Гиперлинии стоимости 0 (системы ближе 1 единицы): цель, у которой в DAG кратчайших путей есть
+        // такая линия, считаем неоднозначной (идёт в Q, точный A* игры). Остальные цели — только через
+        // линии > 0, их предшественники раньше по порядку Дейкстры.
+        for (int v : order_) { minh_[v] = INT_MAX; maxh_[v] = -1; z_[v] = 0; }
+        for (bool changed = true; changed;) {
+            changed = false;
+            for (int u : order_)
+                for (const auto& e : gr.adj[u])
+                    if (d_[u] + e.cost == d_[e.to] && (e.cost == 0 || z_[u]) && !z_[e.to]) {
+                        z_[e.to] = 1;
+                        changed = true;
+                    }
+        }
         minh_[s] = maxh_[s] = 0;
-        for (int u : order_)  // стоимости > 0: предшественники в DAG раньше по порядку Дейкстры
+        for (int u : order_)
             for (const auto& e : gr.adj[u])
-                if (d_[u] + e.cost == d_[e.to]) {
+                if (e.cost > 0 && !z_[u] && d_[u] + e.cost == d_[e.to]) {
                     if (minh_[u] + 1 < minh_[e.to]) minh_[e.to] = minh_[u] + 1;
                     if (maxh_[u] + 1 > maxh_[e.to]) maxh_[e.to] = maxh_[u] + 1;
                 }
@@ -104,7 +117,7 @@ public:
             if (!gr.has_lanes[t] || d_[t] == LLONG_MAX) continue;  // остаётся -100000 / 0xffff
             const std::size_t k = m.index(s, t);
             m.dist[k] = d_[t];
-            if (minh_[t] == maxh_[t]) m.hops[k] = static_cast<std::uint16_t>(minh_[t]);
+            if (!z_[t] && minh_[t] == maxh_[t]) m.hops[k] = static_cast<std::uint16_t>(minh_[t]);
             else q.push_back(t);
         }
     }
@@ -114,6 +127,7 @@ private:
     struct Greater { bool operator()(const Item& a, const Item& b) const { return a.d > b.d; } };
     std::vector<long long> d_;
     std::vector<int> minh_, maxh_, order_;
+    std::vector<char> z_;
     std::vector<Item> heap_;
 };
 

@@ -95,7 +95,7 @@ template <int K>
 std::uint64_t site_hook(void* mgr, void* b, void* c, void* d) {
     Cnt& x = cnt[K];
     x.calls.fetch_add(1, std::memory_order_relaxed);
-    const bool dirty = mgr && *(static_cast<const std::uint8_t*>(mgr) + 0x901);
+    const bool dirty = mgr && *(static_cast<const std::uint8_t*>(mgr) + splug::off(0x901, 0x941));
     if (dirty) x.dirty.fetch_add(1, std::memory_order_relaxed);
     if (mfp_mode == 1 && ((mfp_mask >> K) & 1)) {
         x.skip.fetch_add(1, std::memory_order_relaxed);

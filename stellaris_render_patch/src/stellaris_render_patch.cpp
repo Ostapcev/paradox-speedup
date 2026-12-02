@@ -261,6 +261,10 @@ void install_main() {
         return;
     }
     tick_original = reinterpret_cast<TickFn>(splug::rva(kTickFn));
+    if (!tick_original) {
+        splug::log("main REFUSED: tick function unmapped on this build; no bytes changed");
+        return;
+    }
     srp_qpf = reinterpret_cast<std::uint64_t>(splug::rva(kQpf));
     srp_epilogue = reinterpret_cast<std::uint64_t>(splug::rva(kEpilogue));
     if (const char* err = splug::prepare_call(splug::rva<std::uint8_t>(kTickCall), kTickCallBytes,

@@ -128,14 +128,14 @@ void for_wrap(void** arr, int n) {
     }
     if (!task_slot && n > 0) {
         auto** vt = *reinterpret_cast<void***>(arr[0]);
-        void** slot = vt + 0x38 / 8;
+        void** slot = vt + splug::off(0x38, 0x40) / 8;
         task_original = reinterpret_cast<TaskFn>(*slot);
         DWORD old = 0;
         if (VirtualProtect(slot, 8, PAGE_READWRITE, &old)) {
             *slot = reinterpret_cast<void*>(&task_wrap);
             VirtualProtect(slot, 8, old, &old);
             task_slot = slot;
-            splug::log("task timer on vtable %p slot +0x38 (was %p)", static_cast<void*>(vt),
+            splug::log("task timer on vtable %p task slot (was %p)", static_cast<void*>(vt),
                        reinterpret_cast<void*>(task_original));
         }
     }
@@ -150,7 +150,7 @@ void for_wrap(void** arr, int n) {
     cur_n = 0;
     if (task_slot) {
         for (int i = 0; i < n; ++i)
-            if (reinterpret_cast<void**>(*reinterpret_cast<void***>(arr[i]) + 0x38 / 8) != task_slot) ++other_vtable;
+            if (reinterpret_cast<void**>(*reinterpret_cast<void***>(arr[i]) + splug::off(0x38, 0x40) / 8) != task_slot) ++other_vtable;
     }
     DWORD tids[64];
     int nt = 0;

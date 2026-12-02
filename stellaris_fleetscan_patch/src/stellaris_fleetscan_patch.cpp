@@ -251,8 +251,8 @@ void probe(const std::uint8_t* country) {
     const auto* db = *splug::rva<const std::uint8_t*>(0x1431199e8);
     if (!gs || !db) return;
     const unsigned long long t0 = __rdtsc();
-    const auto* ids = *reinterpret_cast<const std::uint32_t* const*>(gs + 0x500);
-    const int n = *reinterpret_cast<const int*>(gs + 0x50c);
+    const auto* ids = *reinterpret_cast<const std::uint32_t* const*>(gs + splug::off(0x500, 0x2f0));
+    const int n = *reinterpret_cast<const int*>(gs + splug::off(0x50c, 0x2fc));
     const std::uint32_t lim = *reinterpret_cast<const std::uint32_t*>(db + 0x20);
     const auto* slots = *reinterpret_cast<const std::uint8_t* const*>(db + 0x18);
     const std::uint32_t cid = *reinterpret_cast<const std::uint32_t*>(country + 0x20);

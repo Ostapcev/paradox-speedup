@@ -2,7 +2,7 @@
 
 [English version](README.md)
 
-Исходный код DLL-плагинов, которые ускоряют **Europa Universalis IV 1.37.5 (Steam, GOG и Epic Games Store, Windows x64)**, включая крупные моды вроде Anbennar, **Hearts of Iron IV 1.19.5 (Steam, Windows x64)** и **Stellaris 4.5.4 (Steam, Windows x64)**. Позже здесь появятся плагины для других игр Paradox.
+Исходный код DLL-плагинов, которые ускоряют **Europa Universalis IV 1.37.5 (Steam, GOG и Epic Games Store, Windows x64)**, включая крупные моды вроде Anbennar, **Hearts of Iron IV 1.19.5 (Steam, Windows x64)** и **Stellaris 4.5.4, 4.6.0 и 4.6.1 (Steam, Windows x64)**. Позже здесь появятся плагины для других игр Paradox.
 
 Готовые сборки удобнее ставить [установщиком](https://github.com/Ostapcev/paradox-speedup-launcher) (на русском и английском). Он сам находит игру, объясняет каждый плагин и настраивает его.
 
@@ -63,7 +63,7 @@
 
 ## Плагины Stellaris
 
-Для Stellaris 4.5.4 (Steam, сборка 1b4f). `stellaris_common/stellaris_build.hpp` узнаёт её по PE-заголовку `stellaris.exe`; с любой другой сборкой плагины пишут `REFUSED` и ничего не меняют. Все плагины работают через общий `stellaris_common/stellaris_plugin.hpp` (проверка сборки, сверка байтов, журнал, ini). Многие точные плагины проверены в режиме тени (`shadow`): считают своим способом рядом с игрой и сравнивают, 0 расхождений.
+Для Stellaris 4.5.4 (Steam, сборка 1b4f), 4.6.0 и 4.6.1 (Steam). `stellaris_common/stellaris_build.hpp` узнаёт их по PE-заголовку `stellaris.exe`; адреса в коде — из 4.5.4, на 4.6.x они переводятся через `stellaris_common/stellaris_v460_table.inc` и `stellaris_v461_table.inc`. С любой другой сборкой плагины пишут `REFUSED` и ничего не меняют. Все плагины работают через общий `stellaris_common/stellaris_plugin.hpp` (проверка сборки, сверка байтов, журнал, ini). Многие точные плагины проверены в режиме тени (`shadow`): считают своим способом рядом с игрой и сравнивают, 0 расхождений.
 
 Замер на одном и том же отрезке дат по журналу игры: поздняя игра (галактика 5000 звёзд, 2446 год) ×2,07, ранняя (2200 год) ×1,52 со всеми плагинами установщика.
 

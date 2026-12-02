@@ -145,11 +145,16 @@ void install_timers() {
     constexpr std::uint64_t kCompFn = 0x141d0a680;
     constexpr std::uint8_t kCompCallBytes[5] = {0xe8, 0xee, 0xa3, 0x27, 0x01};
     auto* slot = reinterpret_cast<std::uint64_t*>(splug::rva(kTaskSlot));
-    if (*slot != reinterpret_cast<std::uint64_t>(splug::rva(kTaskFn))) {
+    auto* task_fn = splug::rva(kTaskFn);
+    if (!slot || !task_fn) {
+        splug::log("task timer REFUSED: vtable slot unmapped on this build");
+        return;
+    }
+    if (*slot != reinterpret_cast<std::uint64_t>(task_fn)) {
         splug::log("task timer REFUSED: vtable slot differs");
         return;
     }
-    task_original = reinterpret_cast<TaskFn>(splug::rva(kTaskFn));
+    task_original = reinterpret_cast<TaskFn>(task_fn);
     comp_original = reinterpret_cast<CompFn>(splug::rva(kCompFn));
     if (const char* err = splug::prepare_call(splug::rva(kCompCall), kCompCallBytes,
                                               reinterpret_cast<const void*>(&comp_wrap), compress_patch)) {

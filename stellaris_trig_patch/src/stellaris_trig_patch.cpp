@@ -27,7 +27,7 @@ bool trig_eval(void* node, const std::uint8_t* ctx);
 
 namespace {
 
-constexpr std::uint64_t kSlot = 0x142536320 + 0x18;
+constexpr std::uint64_t kVtable = 0x142536320;  // слот +0x18
 constexpr std::uint64_t kEval = 0x141952080;
 constexpr std::uint32_t kBits = 20;
 
@@ -92,8 +92,9 @@ void install(HMODULE module) {
     const auto mode = splug::ini_mode(L"trig", L"mode", L"off");
     splug::log("stellaris_trig_patch 0.1.0: build %s, mode=%s", splug::state().build, splug::mode_name(mode));
     if (mode == splug::Mode::off) return;
-    auto* slot = splug::rva<std::uint64_t>(kSlot);
-    if (*slot != reinterpret_cast<std::uint64_t>(splug::rva(kEval))) {
+    auto* vtable = splug::rva<std::uint8_t>(kVtable);
+    auto* slot = reinterpret_cast<std::uint64_t*>(vtable ? vtable + 0x18 : nullptr);
+    if (!slot || !splug::rva(kEval) || *slot != reinterpret_cast<std::uint64_t>(splug::rva(kEval))) {
         splug::log("REFUSED: vtable slot differs");
         return;
     }
@@ -107,7 +108,7 @@ void install(HMODULE module) {
         splug::log("REFUSED: cannot write vtable slot");
         return;
     }
-    splug::log("installed: vtable slot %llx -> trig_eval", static_cast<unsigned long long>(kSlot));
+    splug::log("installed: vtable slot %llx -> trig_eval", static_cast<unsigned long long>(kVtable + 0x18));
 }
 
 }  // namespace

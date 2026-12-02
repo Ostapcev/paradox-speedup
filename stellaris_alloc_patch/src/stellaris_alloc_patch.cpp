@@ -1,5 +1,7 @@
-// Stellaris Alloc Patch 0.1.0 experimental, for Stellaris 4.5.4 (build 1b4f) Windows x64.
-// Port of hoi4_alloc_patch 0.1.0 / eu4_alloc_patch 0.3.0 (C:\project europe).
+// Stellaris Alloc Patch 0.1.1 experimental, for Stellaris 4.5.4 (build 1b4f) Windows x64.
+// Port of hoi4_alloc_patch 0.1.0 / eu4_alloc_patch 0.3.1.
+// 0.1.1: free-list links are kept at the end of a free block (offset 0, the vtable of a freed
+// object, stays intact until reuse) - the eu4_alloc_patch 0.3.1 fix.
 //
 // stellaris.exe links the CRT statically; its _malloc_base/_free_base/_calloc_base/
 // _realloc_base/_msize_base call HeapAlloc/HeapFree/... on the process heap
@@ -86,14 +88,26 @@ inline int batch_of(int c) noexcept {
     return b < 4 ? 4 : static_cast<int>(b);
 }
 int batch_table[class_count];
+std::size_t size_table[class_count];
 
 struct alignas(64) ClassState {
     SRWLOCK lock = SRWLOCK_INIT;
     std::uint8_t* cursor = nullptr;     // next never-used block
     std::uint8_t* committed = nullptr;  // end of committed memory
     std::uint8_t* limit = nullptr;      // end of the class region
-    void* chains = nullptr;  // stack of 32-block chains; block[1] links chains
+    void* chains = nullptr;  // stack of chains; linked through chain_link()
 };
+
+// Free-list links live at the END of a free block, not at offset 0: a game may still read a
+// just-freed object (its vtable is at offset 0), and with the Windows heap that stale read sees
+// the old vtable. Keeping offset 0 intact until the block is reused avoids turning such a latent
+// game bug into a crash. (16-byte blocks: the chain link of a whole flushed chain is at offset 0.)
+inline void*& next_link(void* p, std::size_t size) noexcept {
+    return *reinterpret_cast<void**>(static_cast<std::uint8_t*>(p) + size - 8);
+}
+inline void*& chain_link(void* p, std::size_t size) noexcept {
+    return *reinterpret_cast<void**>(static_cast<std::uint8_t*>(p) + size - 16);
+}
 
 // Per class: `head` is a partial list (count < batch); `full` is one complete
 // chain of exactly `batch` blocks kept back so alloc/free never walk a list.
@@ -146,12 +160,12 @@ void* take_chain(int c) noexcept {
     ClassState& s = classes[c];
     AcquireSRWLockExclusive(&s.lock);
     void* chain = s.chains;
+    const std::size_t size = class_size(c);
     if (chain) {
-        s.chains = static_cast<void**>(chain)[1];
+        s.chains = chain_link(chain, size);
         ReleaseSRWLockExclusive(&s.lock);
         return chain;
     }
-    const std::size_t size = class_size(c);
     const int batch = batch_table[c];
     const std::size_t bytes = size * batch;
     while (s.cursor + bytes > s.committed) {
@@ -167,16 +181,16 @@ void* take_chain(int c) noexcept {
     s.cursor += bytes;
     ReleaseSRWLockExclusive(&s.lock);
     for (int i = 0; i < batch - 1; ++i) {
-        *reinterpret_cast<void**>(first + i * size) = first + (i + 1) * size;
+        next_link(first + i * size, size) = first + (i + 1) * size;
     }
-    *reinterpret_cast<void**>(first + (batch - 1) * size) = nullptr;
+    next_link(first + (batch - 1) * size, size) = nullptr;
     return first;
 }
 
 void give_chain(int c, void* chain) noexcept {
     ClassState& s = classes[c];
     AcquireSRWLockExclusive(&s.lock);
-    static_cast<void**>(chain)[1] = s.chains;
+    chain_link(chain, class_size(c)) = s.chains;
     s.chains = chain;
     ReleaseSRWLockExclusive(&s.lock);
 }
@@ -203,7 +217,7 @@ void* small_alloc(std::size_t n) noexcept {
         }
         k.count = batch_table[c];
     }
-    k.head = *static_cast<void**>(p);
+    k.head = next_link(p, size_table[c]);
     --k.count;
     return p;
 }
@@ -213,7 +227,7 @@ void small_free(void* p) noexcept {
     ThreadCache* t = cache();
     if (!t) return;  // only if the per-thread cache cannot be created; the block is kept
     ClassCache& k = t->c[c];
-    *static_cast<void**>(p) = k.head;
+    next_link(p, size_table[c]) = k.head;
     k.head = p;
     if (++k.count == batch_table[c]) {
         if (k.full) {
@@ -341,13 +355,16 @@ struct Site {
     const void* hook;
 };
 
-bool same(const Site& s) { return std::memcmp(splug::rva(s.va), s.bytes, 12) == 0; }
+bool same(const Site& s) {
+    const std::uint8_t* p = splug::rva(s.va);
+    return p && std::memcmp(p, s.bytes, 12) == 0;
+}
 
 void install(HMODULE module) {
     if (!splug::init(module, L"stellaris_alloc_patch")) return;
     const splug::Mode mode = splug::ini_mode(L"alloc", L"mode", L"off");
     if (mode != splug::Mode::on) {
-        splug::log("stellaris_alloc_patch 0.1.0: mode=%s; no bytes changed", splug::mode_name(mode));
+        splug::log("stellaris_alloc_patch 0.1.1: mode=%s; no bytes changed", splug::mode_name(mode));
         return;
     }
     const Site sites[] = {
@@ -369,7 +386,10 @@ void install(HMODULE module) {
     if (max_small < 256) max_small = 256;
     if (max_small > class_limit) max_small = class_limit;
     const bool direct = splug::ini_int(L"alloc", L"direct", 1) != 0;
-    for (int c = 0; c < class_count; ++c) batch_table[c] = batch_of(c);
+    for (int c = 0; c < class_count; ++c) {
+        batch_table[c] = batch_of(c);
+        size_table[c] = class_size(c);
+    }
     const std::uint64_t crt_heap = *splug::rva<std::uint64_t>(crt_heap_va);
     heap = GetProcessHeap();
     tls_index = TlsAlloc();
@@ -412,8 +432,19 @@ void install(HMODULE module) {
         };
         throw_bad_alloc = reinterpret_cast<NoReturnFn>(splug::rva(0x1420253e4));
         throw_bad_length = reinterpret_cast<NoReturnFn>(splug::rva(0x14015b690));
-        bool all = true;
-        for (const Site& s : direct_list) all = all && same(s);
+        bool all = throw_bad_alloc && throw_bad_length;
+        for (const Site& s : direct_list) {
+            if (s.va != 0x141b6fb70) {
+                all = all && same(s);
+                continue;
+            }
+            // jmp rel32 + int3 up to 16 bytes: the displacement differs between builds, the target must not
+            const std::uint8_t* p = splug::rva(s.va);
+            std::int32_t rel = 0;
+            if (p) std::memcpy(&rel, p + 1, 4);
+            all = all && p && p[0] == 0xe9 && std::memcmp(p + 5, s.bytes + 5, 7) == 0 &&
+                  p + 5 + rel == splug::rva(0x142037874);
+        }
         if (!all) {
             splug::log("direct new/delete REFUSED: bytes differ (malloc/free hooks stay)");
         } else {
@@ -424,7 +455,7 @@ void install(HMODULE module) {
         }
     }
     if (HANDLE t = CreateThread(nullptr, 0, reporter, nullptr, 0, nullptr)) CloseHandle(t);
-    splug::log("stellaris_alloc_patch 0.1.0 installed: build %s, mode=on, crt_heap_at_install=%llx "
+    splug::log("stellaris_alloc_patch 0.1.1 installed: build %s, mode=on, crt_heap_at_install=%llx "
                "process_heap=%p arena=%p tls=%lu max_small=%llu direct_sites=%d",
                splug::state().build, static_cast<unsigned long long>(crt_heap), heap, arena,
                tls_index, static_cast<unsigned long long>(max_small), direct_sites);

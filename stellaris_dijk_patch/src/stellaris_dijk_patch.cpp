@@ -82,6 +82,22 @@ std::uint8_t** g_systab = nullptr;    // 14311bed8
 std::uint8_t** g_sysdef = nullptr;    // 14311b6f0
 std::uint8_t** g_extratab = nullptr;  // 14311bdb8
 std::uint8_t** g_extradef = nullptr;  // 14311ad70
+std::uint32_t tls_extra = 0x370;      // список доп. связей в TLS: 4.5.4 0x370, 4.6.0 0x368, 4.6.1 0x378
+bool ported = false;                  // 4.6.x
+
+// размер массивов: 4.5.4 — [[14311b708]+0x59c], 4.6.x — [[14311bed8]+0x24] + 1
+inline std::int32_t node_count() {
+    if (ported) return *reinterpret_cast<std::int32_t*>(*g_systab + 0x24) + 1;
+    return *reinterpret_cast<std::int32_t*>(*g_state + 0x59c);
+}
+
+// mov rax, [rip+disp32] читает ровно этот глобал
+bool loads(const std::uint8_t* p, std::uint8_t** global) {
+    std::int32_t d;
+    if (p[0] != 0x48 || p[1] != 0x8b || p[2] != 0x05) return false;
+    std::memcpy(&d, p + 3, 4);
+    return p + 7 + d == reinterpret_cast<const std::uint8_t*>(global);
+}
 
 // Состояние обхода на поток. Обход можно продолжить для другой цели: порядок извлечения от цели не
 // зависит (цель проверяется только при извлечении), поэтому новый поиск из того же старта — префикс
@@ -228,20 +244,20 @@ void expand(Work* w, int u, void* a5) {
     std::int64_t tmp[4];
     Entry* const eu = &B[u];
     std::uint8_t* const usys = eu->sys;
-    int total = *reinterpret_cast<std::int32_t*>(usys + 0x59c);
+    int total = *reinterpret_cast<std::int32_t*>(usys + splug::off(0x59c, 0x65c));
     std::uint8_t* tls = nullptr;
-    if (*reinterpret_cast<std::int32_t*>(usys + 0x5bc) != 0) {
+    if (*reinterpret_cast<std::int32_t*>(usys + splug::off(0x5bc, 0x67c)) != 0) {
         extra(usys);
         tls = tls_block();
         if (tls[0x10] == 0) tls_init();
-        total += *reinterpret_cast<std::int32_t*>(tls + 0x370 + 0x14);
+        total += *reinterpret_cast<std::int32_t*>(tls + tls_extra + 0x14);
     }
     const int du = A[u].depth;
     for (int e = 0; e < total; ++e) {
-        const int lanes = *reinterpret_cast<std::int32_t*>(usys + 0x59c);
+        const int lanes = *reinterpret_cast<std::int32_t*>(usys + splug::off(0x59c, 0x65c));
         std::uint32_t id;
         if (e < lanes) {
-            id = *reinterpret_cast<std::uint32_t*>(*reinterpret_cast<std::uint8_t**>(usys + 0x590) +
+            id = *reinterpret_cast<std::uint32_t*>(*reinterpret_cast<std::uint8_t**>(usys + splug::off(0x590, 0x650)) +
                                                    static_cast<std::int64_t>(e) * 32 + 8);
         } else {
             tls = tls_block();
@@ -250,7 +266,7 @@ void expand(Work* w, int u, void* a5) {
             std::uint8_t* tab = *g_extratab;
             if (tab) {
                 const std::uint32_t xid =
-                    reinterpret_cast<std::uint32_t*>(*reinterpret_cast<std::uint8_t**>(tls + 0x378))[e - lanes];
+                    reinterpret_cast<std::uint32_t*>(*reinterpret_cast<std::uint8_t**>(tls + tls_extra + 8))[e - lanes];
                 obj = lookup(tab, xid, *g_extradef);
             }
             id = *reinterpret_cast<std::uint32_t*>(obj + 0x78);
@@ -279,13 +295,13 @@ void expand(Work* w, int u, void* a5) {
             if (!(nd < ev->dist || (nd == ev->dist && du + 1 < nv.depth))) continue;
             ev->parent = eu;
             ev->dist = nd;
-            ev->flag = e >= *reinterpret_cast<std::int32_t*>(usys + 0x59c) ? 1 : 0;
+            ev->flag = e >= *reinterpret_cast<std::int32_t*>(usys + splug::off(0x59c, 0x65c)) ? 1 : 0;
             nv.depth = du + 1;
             i = nv.pos;
         } else {
             ev->sys = vsys;
             ev->parent = eu;
-            ev->flag = e >= *reinterpret_cast<std::int32_t*>(usys + 0x59c) ? 1 : 0;
+            ev->flag = e >= *reinterpret_cast<std::int32_t*>(usys + splug::off(0x59c, 0x65c)) ? 1 : 0;
             ev->dist = eu->dist + *cost(tmp, usys, 0, e);
             nv.stamp = st;
             nv.state = 1;
@@ -498,7 +514,32 @@ void install(HMODULE module) {
     constexpr std::uint8_t kChk6[] = {0xe8, 0x03, 0xb8, 0x00, 0x00};  // 14076bf48 call 140777750
     constexpr std::uint8_t kChk7[] = {0xe8, 0xaf, 0x1d, 0x01, 0x00};  // 14076bf7c call 14077dd30
     constexpr std::uint8_t kChk8[] = {0xe8, 0x59, 0x31, 0x39, 0x00};  // 14076bdf2 call 140afef50
-    if (!splug::bytes_match(0x14076b99e, kChk1) || !splug::bytes_match(0x14076bf01, kChk2) ||
+    ported = splug::off(0, 1) != 0;
+    bool head;
+    if (!ported) {
+        head = splug::bytes_match(0x14076b99e, kChk1) && splug::bytes_match(0x14076bf01, kChk2);
+    } else {
+        // 4.6.x: mov rax, [systab]; mov r15d, [rax+0x24]; inc r15d — и поиск системы той же таблицей
+        constexpr std::uint8_t kCount46[] = {0x44, 0x8b, 0x78, 0x24, 0x41, 0xff, 0xc7};
+        constexpr std::uint8_t kSlot46[] = {0x3b, 0x48, 0x20};
+        // после вызова 140afef50: mov eax, 0x10; cmp [rax+rbx], 0; jne; call init; mov eax, смещение;
+        // mov eax, [rax+rbx+0x14]
+        constexpr std::uint8_t kGuard46[] = {0xb8, 0x10, 0x00, 0x00, 0x00, 0x80, 0x3c, 0x18, 0x00, 0x75, 0x05, 0xe8};
+        constexpr std::uint8_t kCnt46[] = {0x8b, 0x44, 0x18, 0x14};
+        const std::uint8_t* p = splug::rva(0x14076b99e);
+        const std::uint8_t* q = splug::rva(0x14076bf01);
+        const std::uint8_t* t = splug::rva(0x14076bdf2);
+        head = p && q && t && g_systab && loads(p, g_systab) && std::memcmp(p + 7, kCount46, sizeof(kCount46)) == 0 &&
+               loads(q, g_systab) && std::memcmp(q + 7, kSlot46, sizeof(kSlot46)) == 0 &&
+               std::memcmp(t + 17, kGuard46, sizeof(kGuard46)) == 0 && t[33] == 0xb8 &&
+               std::memcmp(t + 38, kCnt46, sizeof(kCnt46)) == 0;
+        if (head) {
+            std::memcpy(&tls_extra, t + 34, 4);
+            const bool v461 = stellarisbuild::detect_build() == stellarisbuild::Build::v461;
+            head = tls_extra == (v461 ? 0x378u : 0x368u);
+        }
+    }
+    if (!head || !tls_init || !g_systab || !g_sysdef || !g_extratab || !g_extradef ||
         !splug::bytes_match(0x14076bf31, kChk3) || !splug::bytes_match(0x14076bea1, kChk4) ||
         !splug::bytes_match(0x14076bec6, kChk5) || !splug::bytes_match(0x14076bf48, kChk6) ||
         !splug::bytes_match(0x14076bf7c, kChk7) || !splug::bytes_match(0x14076bdf2, kChk8)) {
@@ -553,7 +594,7 @@ extern "C" void* dkp_search(void* out, void* start, void* target, void* a4, void
         m = 0;
         r = game_dijk(out, start, target, a4, a5, a6, a7);
     } else {
-        const int N = *reinterpret_cast<std::int32_t*>(*g_state + 0x59c);
+        const int N = node_count();
         if (N <= 0 || N > 32000) {
             st_fallback.fetch_add(1, std::memory_order_relaxed);
             m = 0;

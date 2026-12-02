@@ -44,6 +44,11 @@ std::uint64_t ssp_resume = 0;          // 1402535e7
 std::int64_t ssp_a = 6, ssp_b = 4, ssp_c = 2, ssp_d = 1;
 std::int64_t ssp_comp = 0;              // 1 — ступени e1/e2 (компоненты корабля); меняется на лету
 std::int64_t ssp_e1 = 4, ssp_e2 = 2;    // на сколько кораблей вперёд: массив ship+0x9b0 / сами компоненты
+// смещения полей корабля (4.5.4 / 4.6.0), сверяются с кодом игры при установке
+std::uint64_t ssp_off_fleet = 0x998;    // id флота: 0x998 / 0xa58
+std::uint64_t ssp_off_flags = 0x450;    // флаги: 0x450 / 0x510
+std::uint64_t ssp_off_comps = 0x9b0;    // массив компонентов: 0x9b0 / 0xa70
+std::uint64_t ssp_off_ncomp = 0x9bc;    // их число: 0x9bc / 0xa7c
 void ship_prefetch_stub();
 }
 
@@ -60,8 +65,10 @@ __attribute__((naked)) void ship_prefetch_stub() {
         "    cmp rax, r12\n"
         "    jge 1f\n"
         "    mov rcx, qword ptr [r9 + rax*8]\n"
-        "    prefetcht0 [rcx + 0x998]\n"
-        "    prefetcht0 [rcx + 0x450]\n"
+        "    mov rdx, qword ptr [rip + ssp_off_fleet]\n"
+        "    prefetcht0 [rcx + rdx]\n"
+        "    mov rdx, qword ptr [rip + ssp_off_flags]\n"
+        "    prefetcht0 [rcx + rdx]\n"
         "    prefetcht0 [rcx + 0x20]\n"
         "1:\n"
         "    test r10, r10\n"
@@ -73,7 +80,8 @@ __attribute__((naked)) void ship_prefetch_stub() {
         "    cmp rax, r12\n"
         "    jge 2f\n"
         "    mov rcx, qword ptr [r9 + rax*8]\n"
-        "    mov r8d, dword ptr [rcx + 0x998]\n"
+        "    mov rdx, qword ptr [rip + ssp_off_fleet]\n"
+        "    mov r8d, dword ptr [rcx + rdx]\n"
         "    and r8d, 0xffffff\n"
         "    cmp r8d, dword ptr [r10 + 0x20]\n"
         "    jae 2f\n"
@@ -86,7 +94,8 @@ __attribute__((naked)) void ship_prefetch_stub() {
         "    cmp rax, r12\n"
         "    jge 3f\n"
         "    mov rcx, qword ptr [r9 + rax*8]\n"
-        "    mov r8d, dword ptr [rcx + 0x998]\n"
+        "    mov rdx, qword ptr [rip + ssp_off_fleet]\n"
+        "    mov r8d, dword ptr [rcx + rdx]\n"
         "    and r8d, 0xffffff\n"
         "    cmp r8d, dword ptr [r10 + 0x20]\n"
         "    jae 3f\n"
@@ -105,7 +114,8 @@ __attribute__((naked)) void ship_prefetch_stub() {
         "    cmp rax, r12\n"
         "    jge 4f\n"
         "    mov rcx, qword ptr [r9 + rax*8]\n"
-        "    mov rdx, qword ptr [rcx + 0x9b0]\n"
+        "    mov rdx, qword ptr [rip + ssp_off_comps]\n"
+        "    mov rdx, qword ptr [rcx + rdx]\n"
         "    prefetcht0 [rdx]\n"
         "    prefetcht0 [rdx + 0x40]\n"
         "4:\n"
@@ -114,13 +124,15 @@ __attribute__((naked)) void ship_prefetch_stub() {
         "    cmp rax, r12\n"
         "    jge 7f\n"
         "    mov rcx, qword ptr [r9 + rax*8]\n"
-        "    movsxd r8, dword ptr [rcx + 0x9bc]\n"
+        "    mov rdx, qword ptr [rip + ssp_off_ncomp]\n"
+        "    movsxd r8, dword ptr [rcx + rdx]\n"
         "    test r8, r8\n"
         "    jle 7f\n"
         "    mov eax, 24\n"
         "    cmp r8, rax\n"
         "    cmovg r8, rax\n"
-        "    mov rdx, qword ptr [rcx + 0x9b0]\n"
+        "    mov rdx, qword ptr [rip + ssp_off_comps]\n"
+        "    mov rdx, qword ptr [rcx + rdx]\n"
         "    xor eax, eax\n"
         "8:\n"
         "    mov rcx, qword ptr [rdx + rax*8]\n"
@@ -136,7 +148,8 @@ __attribute__((naked)) void ship_prefetch_stub() {
         "    cmp rax, r12\n"
         "    jge 9f\n"
         "    mov rcx, qword ptr [r9 + rax*8]\n"
-        "    mov r8d, dword ptr [rcx + 0x998]\n"
+        "    mov rdx, qword ptr [rip + ssp_off_fleet]\n"
+        "    mov r8d, dword ptr [rcx + rdx]\n"
         "    test r10, r10\n"
         "    jz 5f\n"
         "    mov eax, r8d\n"
@@ -200,6 +213,36 @@ void install(HMODULE module) {
     if (!splug::bytes_match(kSite, kSiteBytes)) {
         splug::log("REFUSED: bytes differ at %llx; no bytes changed", static_cast<unsigned long long>(kSite));
         return;
+    }
+    ssp_off_fleet = splug::off(0x998, 0xa58);
+    ssp_off_flags = splug::off(0x450, 0x510);
+    ssp_off_comps = splug::off(0x9b0, 0xa70);
+    ssp_off_ncomp = splug::off(0x9bc, 0xa7c);
+    // 1402535f7 (+0x17): mov r8d,[rbx+0x998]; 140253647 (+0x67): mov ecx,[rbx+0x450]
+    constexpr std::uint8_t kFleetOp[] = {0x44, 0x8b, 0x83}, kFlagsOp[] = {0x8b, 0x8b};
+    if (!splug::field_matches(kSite, 0x17, kFleetOp, static_cast<std::uint32_t>(ssp_off_fleet)) ||
+        !splug::field_matches(kSite, 0x67, kFlagsOp, static_cast<std::uint32_t>(ssp_off_flags))) {
+        splug::log("REFUSED: ship fields are not at the expected offsets; no bytes changed");
+        return;
+    }
+    if (!splug::rva(kShips) || !splug::rva(kDb) || !splug::rva(kDefault) || !splug::rva(kResume)) {
+        splug::log("REFUSED: addresses unmapped on this build; no bytes changed");
+        return;
+    }
+    if (ssp_comp) {
+        // 140253661 (+0x81): call 140ca4ca0; в ней +0x73: movsxd rsi,[r13+0x9bc], +0xc5: mov rax,[r13+0x9b0].
+        // Функции нет в таблице переноса — берём цель вызова из кода игры.
+        const std::uint8_t* call = splug::rva(kSite) + 0x81;
+        const auto* fn = *call == 0xe8 ? static_cast<const std::uint8_t*>(splug::call_target(call)) : nullptr;
+        constexpr std::uint8_t kCountOp[] = {0x49, 0x63, 0xb5}, kArrayOp[] = {0x49, 0x8b, 0x85};
+        const auto field = [&](std::size_t where, const std::uint8_t (&op)[3], std::uint64_t value) {
+            const auto v = static_cast<std::uint32_t>(value);
+            return std::memcmp(fn + where, op, 3) == 0 && std::memcmp(fn + where + 3, &v, 4) == 0;
+        };
+        if (!fn || !field(0x73, kCountOp, ssp_off_ncomp) || !field(0xc5, kArrayOp, ssp_off_comps)) {
+            ssp_comp = 0;
+            splug::log("components off: component fields are not at the expected offsets");
+        }
     }
     ssp_ships_global = reinterpret_cast<std::uint64_t>(splug::rva(kShips));
     ssp_db_global = reinterpret_cast<std::uint64_t>(splug::rva(kDb));

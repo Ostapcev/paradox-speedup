@@ -82,9 +82,9 @@ std::atomic<long long> rep_qpc{0};
 LARGE_INTEGER freq{};
 
 inline bool lanes_have(const std::uint8_t* sysA, std::uint32_t id) {
-    const std::int32_t n = *reinterpret_cast<const std::int32_t*>(sysA + 0x59c);
+    const std::int32_t n = *reinterpret_cast<const std::int32_t*>(sysA + splug::off(0x59c, 0x65c));
     if (n <= 0) return false;
-    const std::uint8_t* l = *reinterpret_cast<std::uint8_t* const*>(sysA + 0x590) + 8;
+    const std::uint8_t* l = *reinterpret_cast<std::uint8_t* const*>(sysA + splug::off(0x590, 0x650)) + 8;
     for (std::int32_t i = 0; i < n; ++i, l += 0x20)
         if (*reinterpret_cast<const std::uint32_t*>(l) == id) return true;
     return false;

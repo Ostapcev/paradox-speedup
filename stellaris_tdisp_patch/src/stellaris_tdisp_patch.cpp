@@ -245,10 +245,10 @@ void ai_hook(void* obj) {
     if (!ai_orig_for(vt)) {
         const int n = ai_vt_n.load();
         if (n < kMaxVt) {
-            ai_orig[n] = reinterpret_cast<Fn4>(vt[0x38 / 8]);
+            ai_orig[n] = reinterpret_cast<Fn4>(vt[splug::off(0x38, 0x40) / 8]);
             ai_vt[n] = vt;
             void* h = reinterpret_cast<void*>(&tdp_task);
-            if (splug::write_bytes(&vt[0x38 / 8], &h, 8)) ai_vt_n.store(n + 1, std::memory_order_release);
+            if (splug::write_bytes(&vt[splug::off(0x38, 0x40) / 8], &h, 8)) ai_vt_n.store(n + 1, std::memory_order_release);
         }
     }
     ReleaseSRWLockExclusive(&ai_lock);

@@ -95,6 +95,10 @@ void install(HMODULE module) {
     }
     g_epoch = splug::rva<const std::uint32_t>(kEpoch);
     g_clock = splug::rva<const std::uint8_t*>(0x14311b708);
+    if (!g_epoch || !g_clock) {
+        splug::log("REFUSED: tick counter address unknown for this build");
+        return;
+    }
     days = static_cast<std::atomic<std::uint32_t>*>(
         VirtualAlloc(nullptr, sizeof(std::uint32_t) * kDim * kDim, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE));
     if (!days) return;

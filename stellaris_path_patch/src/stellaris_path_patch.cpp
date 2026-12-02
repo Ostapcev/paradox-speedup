@@ -14,9 +14,9 @@
 //   shadow  игра считает сама; после пересчёта плагин считает своим способом и сравнивает обе
 //           матрицы побайтно (журнал: число расхождений, время игры и своё). Для проверки;
 //   on      на первой строке пересчёта плагин заполняет обе матрицы сам, остальные строки игры
-//           пропускаются. Перед этим проверяет предпосылки (стоимости > 0, индексы, раскладку
-//           матриц, выборочную сверку с точным A* игры); при любом сомнении — FALLBACK: строки
-//           считает игра, как без плагина.
+//           пропускаются. Перед этим проверяет предпосылки (стоимости > 0, при zero_lanes=1
+//           также = 0; индексы, раскладку матриц, выборочную сверку с точным A* игры); при любом
+//           сомнении — FALLBACK: строки считает игра, как без плагина.
 
 #include <windows.h>
 
@@ -49,6 +49,7 @@ using PostFn = void (*)(void*, void*, std::uint64_t);
 splug::Mode mode = splug::Mode::off;
 int threads = 1;
 int verify_samples = 256;
+bool zero_lanes = false;  // zero_lanes=1: линии стоимости 0 не отвергаются (fast.hpp, z_)
 RowFn orig_row = nullptr;
 PostFn orig_post = nullptr;
 splug::CallPatch row_patch, post_patch;
@@ -57,6 +58,7 @@ enum class RebuildState { idle, ours, game };
 RebuildState state = RebuildState::idle;
 std::int64_t t_first_row = 0;
 long long rebuilds = 0;
+long long g_zero_lanes = 0;
 
 std::int64_t qpc() {
     LARGE_INTEGER v{};
@@ -91,15 +93,18 @@ const char* build_graph(const void* list, pathemu::Graph& gr) {
     gr.py.assign(count, 0);
     for (int i = 0; i < count; ++i) {
         const std::uint8_t* sys = systems[i];
-        if (!sys) return "null system in list";
+        if (!sys) {  // 4.6.x: список по наибольшему id, пустые места игра пропускает; 4.5.4 — таких нет
+            if (splug::off(0, 1)) continue;
+            return "null system in list";
+        }
         if ((*reinterpret_cast<const std::uint32_t*>(sys + 8) & 0xffffff) != static_cast<std::uint32_t>(i))
             return "system index != list position";
         const auto* vt = *reinterpret_cast<const std::uintptr_t* const*>(sys + 0x28);
         if (vt[1] != accessor) return "unexpected position accessor";
-        gr.px[i] = *reinterpret_cast<const std::int64_t*>(sys + 0x410);
-        gr.py[i] = *reinterpret_cast<const std::int64_t*>(sys + 0x418);
-        const auto* lanes = *reinterpret_cast<const std::uint8_t* const*>(sys + 0x590);
-        const int lane_count = *reinterpret_cast<const std::int32_t*>(sys + 0x59c);
+        gr.px[i] = *reinterpret_cast<const std::int64_t*>(sys + splug::off(0x410, 0x4d0));
+        gr.py[i] = *reinterpret_cast<const std::int64_t*>(sys + splug::off(0x418, 0x4d8));
+        const auto* lanes = *reinterpret_cast<const std::uint8_t* const*>(sys + splug::off(0x590, 0x650));
+        const int lane_count = *reinterpret_cast<const std::int32_t*>(sys + splug::off(0x59c, 0x65c));
         gr.has_lanes[i] = lane_count != 0;
         for (int k = 0; k < lane_count; ++k) {
             const auto id = *reinterpret_cast<const std::uint32_t*>(lanes + k * 0x20 + 8);
@@ -107,7 +112,17 @@ const char* build_graph(const void* list, pathemu::Graph& gr) {
             const int to = static_cast<int>(id & 0xffffff);
             if (to >= count || !systems[to] || *reinterpret_cast<const std::uint32_t*>(systems[to] + 8) != id)
                 return "lane to an unknown system";
-            if (cost <= 0) return "non-positive lane cost";
+            if (cost < 0 || (cost == 0 && !zero_lanes)) {  // 0 бывает у систем ближе 1 единицы
+                static int logged = 0;
+                if (logged++ < 8)
+                    splug::log("bad lane %d -> %d: cost %lld, pos (%lld,%lld) -> (%lld,%lld)", i, to,
+                               static_cast<long long>(cost), static_cast<long long>(gr.px[i]),
+                               static_cast<long long>(gr.py[i]),
+                               static_cast<long long>(*reinterpret_cast<const std::int64_t*>(systems[to] + splug::off(0x410, 0x4d0))),
+                               static_cast<long long>(*reinterpret_cast<const std::int64_t*>(systems[to] + splug::off(0x418, 0x4d8))));
+                return "non-positive lane cost";
+            }
+            if (cost == 0) ++g_zero_lanes;
             gr.adj[i].push_back({to, cost});
         }
     }
@@ -156,6 +171,7 @@ const char* verify_sample(const pathemu::Graph& gr, const pathemu::Matrix& m) {
 const char* compute(const void* list, pathemu::Matrix& m, pathfast::Stats& st, double& ms) {
     const std::int64_t t0 = qpc();
     pathemu::Graph gr;
+    g_zero_lanes = 0;
     if (const char* e = build_graph(list, gr)) return e;
     pathfast::rebuild(gr, m, threads, st);
     if (st.astar_not_shortest) return "A* returned a non-shortest path";
@@ -175,15 +191,16 @@ void row_hook(void* ctx, void* sys, int len) {
             pathfast::Stats st;
             double ms = 0;
             if (const char* e = compute(list, m, st, ms)) {
-                splug::log("rebuild #%lld: FALLBACK to game (%s)", rebuilds + 1, e);
+                splug::log("rebuild #%lld: FALLBACK to game (%s; systems %d)", rebuilds + 1, e,
+                           *reinterpret_cast<const std::int32_t*>(static_cast<const std::uint8_t*>(list) + 0x14));
             } else {
                 std::memcpy(g<std::int64_t*>(kDistData), m.dist.data(), m.dist.size() * 8);
                 std::memcpy(g<std::uint16_t*>(kHopData), m.hops.data(), m.hops.size() * 2);
                 state = RebuildState::ours;
                 splug::log("rebuild #%lld: ours %.0f ms (systems %d, pairs %zu, ambiguous %lld, calls %lld; "
-                           "rows %u ms, paths %u ms, order %u ms)",
+                           "rows %u ms, paths %u ms, order %u ms; zero-cost lane ends %lld)",
                            rebuilds + 1, ms, m.n, m.dist.size(), st.ambiguous, st.q_calls, st.ms_rows,
-                           st.ms_paths, st.ms_order);
+                           st.ms_paths, st.ms_order, g_zero_lanes);
             }
         }
     }
@@ -236,8 +253,9 @@ void install(HMODULE module) {
         threads = static_cast<int>(si.dwNumberOfProcessors);
     }
     verify_samples = splug::ini_int(L"path", L"verify_samples", 256);
-    splug::log("stellaris_path_patch 0.1.0: build %s, mode=%s, threads=%d, verify_samples=%d",
-               splug::state().build, splug::mode_name(mode), threads, verify_samples);
+    zero_lanes = splug::ini_int(L"path", L"zero_lanes", 0) != 0;
+    splug::log("stellaris_path_patch 0.1.0: build %s, mode=%s, threads=%d, verify_samples=%d, zero_lanes=%d",
+               splug::state().build, splug::mode_name(mode), threads, verify_samples, zero_lanes ? 1 : 0);
     if (mode == splug::Mode::off) return;
 
     auto* row_site = splug::rva(kRowSite);

@@ -2,7 +2,7 @@
 
 [Русская версия](README.ru.md)
 
-Source code of DLL plugins that speed up **Europa Universalis IV 1.37.5 (Steam, GOG and Epic Games Store, Windows x64)**, including large mods such as Anbennar, **Hearts of Iron IV 1.19.5 (Steam, Windows x64)** and **Stellaris 4.5.4 (Steam, Windows x64)**. Plugins for other Paradox games will come later.
+Source code of DLL plugins that speed up **Europa Universalis IV 1.37.5 (Steam, GOG and Epic Games Store, Windows x64)**, including large mods such as Anbennar, **Hearts of Iron IV 1.19.5 (Steam, Windows x64)** and **Stellaris 4.5.4, 4.6.0 and 4.6.1 (Steam, Windows x64)**. Plugins for other Paradox games will come later.
 
 The easiest way to install the ready builds is the [installer](https://github.com/Ostapcev/paradox-speedup-launcher) (English and Russian). It finds the game, explains every plugin and sets it up.
 
@@ -63,7 +63,7 @@ Not in the installer: `hoi4_bench_helper` (switches to observer mode for benchma
 
 ## Stellaris plugins
 
-For Stellaris 4.5.4 (Steam, build 1b4f). `stellaris_common/stellaris_build.hpp` recognises it from the PE header of `stellaris.exe`; with any other build the plugins write `REFUSED` and change nothing. All plugins use the shared `stellaris_common/stellaris_plugin.hpp` (build check, byte check, log, ini). Many exact plugins were checked in shadow mode: they compute their own way next to the game and compare, 0 differences.
+For Stellaris 4.5.4 (Steam, build 1b4f), 4.6.0 and 4.6.1 (Steam). `stellaris_common/stellaris_build.hpp` recognises them from the PE header of `stellaris.exe`; addresses in the code are those of 4.5.4, and on 4.6.x they are translated through `stellaris_common/stellaris_v460_table.inc` and `stellaris_v461_table.inc`. With any other build the plugins write `REFUSED` and change nothing. All plugins use the shared `stellaris_common/stellaris_plugin.hpp` (build check, byte check, log, ini). Many exact plugins were checked in shadow mode: they compute their own way next to the game and compare, 0 differences.
 
 Measured over the same date span in the game's log: late game (5000-star galaxy, year 2446) ×2.07, early game (2200) ×1.52 with all installer plugins.
 
