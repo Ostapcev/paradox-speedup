@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -45,7 +46,8 @@ def main() -> None:
                   "-I", ROOT / "src", "-I", WORKSPACE / "eu4_port" / "include", "-o", BUILD / "trigger_batch_tests.exe"])
     run(common + ["-static", ROOT / "tests" / "trigger_hook_tests.cpp",
                   ROOT / "src" / "trigger_hooks.S", ROOT / "src" / "parallel_patch.cpp",
-                  ROOT / "tests" / "entry_fixture.S", "-I", ROOT / "src", "-I", WORKSPACE / "eu4_port" / "include",
+                  ROOT / "tests" / "entry_fixture.S", KNOWLEDGE / "tests" / "unwind_fixture.S",
+                  "-I", ROOT / "src", "-I", WORKSPACE / "eu4_port" / "include", "-I", KNOWLEDGE / "tests",
                   "-o", BUILD / "trigger_hook_tests.exe"])
     run(common + ["-static", KNOWLEDGE / "tests" / "parallel_pool_tests.cpp",
                   ROOT / "src" / "parallel_pool.cpp", "-I", ROOT / "src", "-I", WORKSPACE / "eu4_port" / "include",
@@ -61,6 +63,8 @@ def main() -> None:
     for name in ("trigger_batch_tests.exe", "trigger_hook_tests.exe",
                  "parallel_pool_tests.exe", "parallel_loop_tests.exe", "call_patch_tests.exe"):
         run([BUILD / name])
+    if "--tests-only" in sys.argv:  # CI has no game copy: stop before the check against the exe
+        return
     run([BUILD / "trigger_patch_check.exe", WORKSPACE / "Europa Universalis IV" / "eu4.exe"])
 
     for name in ("eu4_trigger_patch.dll", "eu4_trigger_patch.ini"):

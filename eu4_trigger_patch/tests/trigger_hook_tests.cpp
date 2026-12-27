@@ -2,6 +2,7 @@
 #include <cstdio>
 
 #include "parallel_patch.hpp"
+#include "unwind_fixture.hpp"
 
 extern "C" {
 void* trigger_original_target = nullptr;
@@ -66,6 +67,27 @@ void trigger_second_verify(void* option, std::uint8_t result, std::uint64_t star
 void trigger_batch_end() noexcept { ++end_calls; }
 }
 
+// Unwind: the originals throw, and the exception must pass each hook, which
+// calls while holding a frame (trigger_hooks.S). Between a hook and the catcher
+// is unwind_call_hook; the registers unwind_caller set must come back intact.
+std::uint64_t throwing_evaluate(void*, void*) {
+    throw 42;
+}
+
+std::uint64_t throwing_finish(void*) {
+    throw 42;
+}
+
+template <void Hook()>
+int body(void* pointer) {
+    try {
+        unwind_call_hook(reinterpret_cast<void*>(Hook), pointer);
+    } catch (int) {
+        return 3;  // the original's exception came through the hook
+    }
+    return static_cast<int>(static_cast<UnwindProbe*>(pointer)->returned);
+}
+
 struct EntryArgs {
     std::uint64_t root, filter, other;
     std::uint64_t rax, rcx, rdx, r8, r9, r10, r11;
@@ -100,6 +122,19 @@ int main() {
     if (finished != 0xFEDCBA9876543210ULL) return fail("finish RAX changed");
     if (finish_calls != 1 || end_calls != 1) return fail("finish calls");
 
+    // An exception from the original must unwind through each call hook.
+    trigger_original_target = reinterpret_cast<void*>(&throwing_evaluate);
+    trigger_finish_original = reinterpret_cast<void*>(&throwing_finish);
+    int unwind_failures = 0;
+    UnwindProbe probe;
+    if (unwind_run(body<trigger_first_hook>, &probe, "trigger_first_hook", unwind_failures) != 3)
+        return fail("first hook: the original's exception did not reach the caller");
+    if (unwind_run(body<trigger_second_hook>, &probe, "trigger_second_hook", unwind_failures) != 3)
+        return fail("second hook: the original's exception did not reach the caller");
+    if (unwind_run(body<trigger_finish_hook>, &probe, "trigger_finish_hook", unwind_failures) != 3)
+        return fail("finish hook: the original's exception did not reach the caller");
+    if (unwind_failures) return 1;
+
     constexpr std::uint8_t expected[7]{0x4C, 0x8B, 0x3D, 0x66, 0xC3, 0xAA, 0x01};
     const knowledgepatch::ParallelHookImage image{
         trigger_batch_entry_begin, trigger_batch_entry_end, nullptr,
@@ -126,6 +161,7 @@ int main() {
     if (!args.out_rsp || args.out_rsp % 16 != 0) return fail("entry stack alignment");
     knowledgepatch::discard_parallel_patch(patch);
 
-    std::puts("trigger hook tests passed, including executable batch entry");
+    std::puts("trigger hook tests passed, including executable batch entry and unwinding "
+              "through the call hooks");
     return 0;
 }

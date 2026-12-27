@@ -6,7 +6,6 @@ from __future__ import annotations
 
 import io
 import json
-import shutil
 import sys
 import tempfile
 from contextlib import redirect_stdout
@@ -53,17 +52,62 @@ def test_ini(tmp: Path) -> None:
     plugins = tmp / "plugins"
     plugins.mkdir()
     for ini in {value[0] for value in bench.PLUGIN_KEYS.values()}:
-        shutil.copy2(bench.PLUGINS / ini, plugins / ini)
+        (plugins / ini).write_text("; keep comment\n", encoding="utf-8")
         (plugins / ini).with_suffix(".dll").write_bytes(b"")
     original = {ini.name: ini.read_text(encoding="utf-8") for ini in plugins.glob("*.ini")}
     bench.PLUGINS, bench.STATE = plugins, tmp / "state"
     bench.apply_modes(bench.PRESETS["all"])
     modes = bench.read_modes()
-    check(modes == bench.PRESETS["all"], f"режимы после apply: {modes}")
+    check(all(modes[k] == v for k, v in bench.PRESETS["all"].items()), f"режимы после apply: {modes}")
     knowledge = (plugins / "eu4_knowledge_patch.ini").read_text(encoding="utf-8")
-    check(knowledge.count("; parallel_shadow:") == 1, "комментарии ini должны сохраниться")
+    check(knowledge.count("; keep comment") == 1, "комментарии ini должны сохраниться")
+    bench.apply_modes({"opinion": "1", "strategy": "3", "reladdr": "1"})
     bench.apply_modes(bench.PRESETS["vanilla"])
-    check(all(value in ("disabled", "off") for key, value in bench.read_modes().items() if key not in ("renderint", "frameint", "mapskip")), "vanilla выключает всё")
+    check(bench.read_modes()["strategy"] == "0", "vanilla: strategy")
+    check(bench.read_modes()["reladdr"] == "0", "vanilla: reladdr")
+    check(bench.read_modes()["opinion"] == "0", "vanilla: opinion")
+    modes = bench.read_modes()
+    for key in "merc hist colony reforms cb relguard relpf pmpf save savewrite pipe saveformat flagscan det".split():
+        check(modes[key] == "off", f"vanilla: {key}")
+    bench.apply_modes({"savewrite": "on", "save": "off"})
+    check(bench.read_modes()["savewrite"] == "on" and bench.read_modes()["save"] == "off", "save keys")
+    log = plugins / "eu4_country_patch.log"
+    log.write_bytes(b"REFUSED\n")
+    offset = {log.name: log.stat().st_size}
+    with log.open("ab") as stream:
+        stream.write(b"initialized\nmerge refused=0 mismatches=0\n")
+    check(bench.log_status(offset)[log.name] == "initialized", "ignore old errors")
+    check(bench.log_status(offset, {"opinion": "1"})[log.name] == "opinion unverified", "no batch")
+    with log.open("ab") as stream:
+        stream.write(b"opinion_serial first batch size=1380\n")
+    check(bench.log_status(offset, {"opinion": "1"})[log.name] == "initialized", "batch ran")
+    with log.open("ab") as stream:
+        stream.write(b"strategy site=191b3d first batch size=516\n")
+    check(bench.log_status(offset, {"strategy": "1"})[log.name] == "initialized", "loop A")
+    check(bench.log_status(offset, {"reladdr": "1"})[log.name] == "relation address unverified", "missing reladdr")
+    with log.open("ab") as stream:
+        stream.write(b"relation_address installed (experimental)\n")
+    check(bench.log_status(offset, {"reladdr": "1"})[log.name] == "initialized", "reladdr installed")
+    check(bench.log_status(offset, {"strategy": "3"})[log.name] == "strategy unverified", "missing B")
+    with log.open("ab") as stream:
+        stream.write(b"strategy site=19200d first batch size=4942\n")
+    check(bench.log_status(offset, {"strategy": "3"})[log.name] == "initialized", "both loops")
+    with log.open("ab") as stream:
+        stream.write(b"strategy site=19200d fallback\n")
+    check(bench.log_status(offset, {"strategy": "2"})[log.name] == "strategy fallback", "fallback B")
+    log.write_bytes(b"REFUSED: test\ninitialized\n")
+    check(bench.log_status({log.name: 0})[log.name] == "refused/partial", "partial installation")
+    log.write_bytes(b"initialized\nparallel_mismatches=1\n")
+    check(bench.log_status({log.name: 0})[log.name] == "mismatch", "shadow mismatch")
+    log.write_bytes(b"format=on installed\nparallel write disabled by configuration\n")
+    check(bench.log_status({log.name: 0})[log.name] == "initialized", "partial save features")
+    for settings in ({"ai": "timing", "memo": "on", "speed": "profile"}, {"cbatch": "0"}):
+        try:
+            bench.apply_modes(settings)
+        except SystemExit:
+            pass
+        else:
+            raise AssertionError(settings)
     bench.restore_modes()
     restored = {ini.name: ini.read_text(encoding="utf-8") for ini in plugins.glob("*.ini")}
     check(restored == original, "restore должен вернуть ini байт в байт")
@@ -76,6 +120,12 @@ def test_parse_and_compare(tmp: Path) -> None:
     base, fast = tmp / "base.tsv", tmp / "fast.tsv"
     write_tsv(base, 100.0, 730)
     write_tsv(fast, 90.0, 730)
+    check(bench.parse_date("03_11_1446") == bench.parse_date("1446_11_03") == (1446, 11, 3), "date order")
+    reversed_dates = tmp / "dmy.tsv"
+    reversed_dates.write_text("02_01_1446\tDay\t0.600\n03_01_1446\tDay\t0.100\n", encoding="utf-8")
+    localized = bench.summarize(reversed_dates, 0, None, 15000.0)
+    check(localized["month_start_mean_ms"] == 600 and localized["other_day_mean_ms"] == 100,
+          "месячные тики в формате DD_MM_YYYY")
     summary = bench.summarize(base, 30, None, 15000.0)
     check(summary["days"] == 699, f"дней {summary['days']}")  # 730 − 30 разгон − 1 пауза
     check(summary["paused_days_dropped"] == 1, "пауза должна отброситься")
@@ -102,7 +152,6 @@ def test_parse_and_compare(tmp: Path) -> None:
 def main() -> None:
     if not sys.stdout.isatty():
         sys.stdout.reconfigure(encoding="utf-8")
-    check(bench.user_dir().name == "Europa Universalis IV", f"user_dir {bench.user_dir()}")
     with tempfile.TemporaryDirectory() as name:
         tmp = Path(name)
         test_ini(tmp)

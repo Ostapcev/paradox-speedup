@@ -1,5 +1,6 @@
 #pragma once
 
+#include <atomic>
 #include <condition_variable>
 #include <cstddef>
 #include <cstdint>
@@ -8,6 +9,33 @@
 #include <vector>
 
 namespace knowledgepatch {
+
+// The snapshot has a fixed (signed 32-bit) country count. Claim small
+// ranges to avoid bouncing the shared counter between cores for every tag.
+constexpr std::size_t country_batch(std::size_t previous_pairs) noexcept {
+    return previous_pairs >= 550 ? 64 : 2;
+}
+
+template<class Visit>
+void visit_countries(std::atomic<std::size_t>& next, std::size_t count, std::size_t previous_pairs, Visit visit) {
+    const auto batch = country_batch(previous_pairs);
+    if (batch == 2) {
+        // Pair opposite halves to spread expensive province scans across workers.
+        const auto half = (count + 1) / 2;
+        for (;;) {
+            const auto index = next.fetch_add(1, std::memory_order_relaxed);
+            if (index >= half) return;
+            visit(index);
+            if (index + half < count) visit(index + half);
+        }
+    }
+    for (;;) {
+        const auto first = next.fetch_add(batch, std::memory_order_relaxed);
+        if (first >= count) return;
+        const auto end = first + batch < count ? first + batch : count;
+        for (auto index = first; index < end; ++index) visit(index);
+    }
+}
 
 class ParallelPool {
 public:

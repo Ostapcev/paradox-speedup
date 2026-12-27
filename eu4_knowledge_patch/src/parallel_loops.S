@@ -5,6 +5,11 @@
  * Parallel phase 2 entry at EU4 RVA 0x941dc7.
  * RDI=current country, R12=other country, R13=relation. The tag-indexed byte
  * contains religion/core/claim/visible in bits 0..3 and validity bits 4..5.
+ *
+ * No unwind info on purpose. The copies that run next to the game are entered
+ * by a jump, so there is no return address on the stack for the Windows
+ * unwinder to use, whatever the info said. Nothing under their calls throws.
+ * The call hooks that run in this image do carry it (shadow_hook.S).
  */
 .globl knowledge_parallel_apply_begin
 knowledge_parallel_apply_begin:

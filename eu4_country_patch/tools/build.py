@@ -1,6 +1,7 @@
 """Build EU4 Country Patch with the workspace-local Zig compiler and install it."""
 from __future__ import annotations
 
+import sys
 import shutil
 import subprocess
 from pathlib import Path
@@ -14,6 +15,14 @@ PLUGINS = WORKSPACE / "Europa Universalis IV" / "plugins"
 
 def main() -> None:
     BUILD.mkdir(exist_ok=True)
+    if "--tests-only" in sys.argv:
+        for name in ("batch_gate_tests", "opinion_tests"):
+            test = BUILD / f"{name}.exe"
+            subprocess.run([ZIG, "c++", "-target", "x86_64-windows-gnu", "-std=c++17", "-O2",
+                            "-Wall", "-Wextra", "-Werror", "-static", "-I", ROOT / "src",
+                            ROOT / "tests" / f"{name}.cpp", "-o", test], check=True)
+            subprocess.run([test], check=True, timeout=30)
+        return
     command = [ZIG, "c++", "-target", "x86_64-windows-gnu", "-std=c++17", "-O2", "-Wall",
                "-Wextra", "-Werror", "-shared", "-static",
                ROOT / "src" / "eu4_country_patch.cpp", ROOT / "src" / "call_patch.cpp",

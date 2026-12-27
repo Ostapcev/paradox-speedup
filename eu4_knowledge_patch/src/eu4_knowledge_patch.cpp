@@ -370,6 +370,7 @@ void run_optimized(void* current) noexcept {
 }
 
 struct ParallelContext {
+    std::size_t previous_pairs = 0;
     const RuntimeWorld* world = nullptr;
     knowledgepatch::OwnerBits inverse;
     std::array<std::uint8_t, knowledgepatch::tag_count>* flags = nullptr;
@@ -385,17 +386,16 @@ void parallel_country_job(void* opaque, std::size_t worker_index) noexcept {
     std::uint64_t local_invalid = 0;
     std::uint64_t local_unknown = 0;
     std::uint64_t local_processed = 0;
-    for (;;) {
-        const auto index = context.next.fetch_add(1, std::memory_order_relaxed);
-        if (index >= context.world->country_count()) break;
+    knowledgepatch::visit_countries(context.next, context.world->country_count(),
+        context.previous_pairs, [&](std::size_t index) {
         const auto tag = context.world->country_tag(index);
         const auto result = knowledgepatch::compute_pair_flags(
             *context.world, index, context.inverse, local_invalid);
-        if (!result) continue;
+        if (!result) return;
         (*context.flags)[tag] = result;
         ++local_processed;
         if (result & knowledgepatch::pair_visibility_unknown) ++local_unknown;
-    }
+    });
     context.invalid_ids.fetch_add(local_invalid, std::memory_order_relaxed);
     context.unknown.fetch_add(local_unknown, std::memory_order_relaxed);
     context.processed.fetch_add(local_processed, std::memory_order_relaxed);
@@ -446,7 +446,12 @@ void run_parallel(void* current) noexcept {
     static std::atomic<int> phase_logged{0};
     const bool log_phase = phase_logged.exchange(1) == 0;
     if (log_phase) log("parallel phase begin: workers=%zu", parallel_pool.size());
+    // Dense early campaigns benefit from batching. With fewer, larger countries
+    // pairs from opposite halves distribute expensive province scans more evenly.
+    static thread_local std::size_t previous_pairs = 0;
+    context.previous_pairs = previous_pairs;
     parallel_pool.run(&parallel_country_job, &context);
+    previous_pairs = context.processed.load(std::memory_order_relaxed);
     if (log_phase) log("parallel phase end: processed=%llu unknown=%llu",
         static_cast<unsigned long long>(context.processed.load(std::memory_order_relaxed)),
         static_cast<unsigned long long>(context.unknown.load(std::memory_order_relaxed)));

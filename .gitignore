@@ -6,6 +6,8 @@
 !/README.md
 !/LICENSE*
 !/THIRD_PARTY.md
+!/.github/
+!/ci.py
 !/docs/
 
 !/eu4_*_patch/

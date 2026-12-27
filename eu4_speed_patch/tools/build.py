@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import shutil
 import subprocess
+import sys
 import zipfile
 from pathlib import Path
 
@@ -40,6 +41,11 @@ def main() -> None:
                   "-o", BUILD / "hook_tests.exe"])
     run(common + ["-static", ROOT / "tests" / "load_tests.cpp",
                   "-o", BUILD / "load_tests.exe"])
+    if "--tests-only" in sys.argv:  # CI has no game copy: run the two test programs and stop
+        run([BUILD / "hook_tests.exe"])
+        # -3: outside eu4.exe the plugin loads, exports its status and refuses to install
+        run([BUILD / "load_tests.exe", BUILD / "eu4_speed_patch.dll", "-3"])
+        return
 
     for name in ("eu4_speed_patch.dll",):
         shutil.copy2(BUILD / name, DIST / "plugins" / name)

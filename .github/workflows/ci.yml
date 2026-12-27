@@ -1,0 +1,31 @@
+name: EU4 CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Zig 0.13.0
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force .tools | Out-Null
+          Invoke-WebRequest "https://ziglang.org/download/0.13.0/zig-windows-x86_64-0.13.0.zip" -OutFile zig.zip
+          if ((Get-FileHash zig.zip).Hash -ne "D859994725EF9402381E557C60BB57497215682E355204D754EE3DF75EE3C158") { throw "Unexpected Zig archive" }
+          Expand-Archive zig.zip -DestinationPath .tools
+          Remove-Item zig.zip
+      - name: Build EU4 plugins and run the unit tests
+        run: python ci.py --eu4

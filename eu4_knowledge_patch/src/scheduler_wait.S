@@ -6,6 +6,9 @@
  * RDI is the stack task object and its shared state pointer is at +0x10.
  * Only the already-drained branch (state+0x50 == 1) uses efficient waiting.
  * The original index distribution and task callbacks are never changed.
+ *
+ * No unwind info: the copy is entered by a jump, so there is no return address
+ * for the unwinder, and the wait under the call cannot throw.
  */
 .globl knowledge_scheduler_wait_begin
 .extern knowledge_scheduler_efficient_wait

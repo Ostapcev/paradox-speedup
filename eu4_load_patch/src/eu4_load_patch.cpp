@@ -1759,6 +1759,18 @@ DWORD install_checked(HMODULE module) {
         const UINT mb = GetPrivateProfileIntW(L"load", L"prefetch_mb", 1024, ini.c_str());
         ::sb::SetRamPrefetchBudget(mb);
     }
+    if (blocks_stats.mode == Mode::off && subst_stats.mode == Mode::off &&
+        exists_stats.mode == Mode::off && token_stats.mode == Mode::off &&
+        verify_stats.mode == Mode::off && history_stats.mode == Mode::off &&
+        transfer_stats.mode == Mode::off && range_stats.mode == Mode::off &&
+        port_stats.mode == Mode::off && save_stats.mode == Mode::off &&
+        provview_stats.mode == Mode::off && provfree_stats.mode == Mode::off &&
+        provreuse_stats.mode == Mode::off && prefetch_mode == ::sb::Mode::Off &&
+        warmup_mode == ::sb::Mode::Off) {
+        log("disabled by configuration; no bytes changed");
+        installation_status.store(3);
+        return 0;
+    }
     if (!eu4build::code_matches(image, assign_rva, assign_bytes, sizeof(assign_bytes))) {
         log("REFUSED: string assign bytes differ; no bytes changed");
         installation_status.store(-4);

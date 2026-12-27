@@ -1,5 +1,7 @@
 # Ускорение игр Paradox — плагины
 
+[EU4 4.9 RC 1 для Steam 1.37.5 · экспериментальные настройки, тесты и установка](docs/eu4-v4.9-rc.1.md)
+
 [English version](README.md)
 
 Исходный код DLL-плагинов, которые ускоряют **Europa Universalis IV 1.37.5 (Steam, GOG и Epic Games Store, Windows x64)**, включая крупные моды вроде Anbennar, **Hearts of Iron IV 1.19.5 (Steam, Windows x64)** и **Stellaris 4.5.4, 4.6.0 и 4.6.1 (Steam, Windows x64)**. Позже здесь появятся плагины для других игр Paradox.

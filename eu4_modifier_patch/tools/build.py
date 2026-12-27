@@ -60,6 +60,8 @@ def main() -> None:
                  "function_stats_tests.exe", "search_tests.exe"): 
         run([BUILD / name])
     run([sys.executable, ROOT / "tests" / "lightweight_path_tests.py"])
+    if "--tests-only" in sys.argv:  # CI has no game copy: stop before the check against the exe
+        return
     # the offline check needs the Steam exe (the test copy may hold the GOG build)
     run([BUILD / "modifier_patch_check.exe", WORKSPACE / "eu4_kit" / "binary" / "eu4.exe"])
 

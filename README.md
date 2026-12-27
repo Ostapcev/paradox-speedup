@@ -1,5 +1,7 @@
 # Paradox games speed-up — plugins
 
+[EU4 4.9 RC 1 for Steam 1.37.5 · experimental settings, tests and installation](docs/eu4-v4.9-rc.1.md)
+
 [Русская версия](README.ru.md)
 
 Source code of DLL plugins that speed up **Europa Universalis IV 1.37.5 (Steam, GOG and Epic Games Store, Windows x64)**, including large mods such as Anbennar, **Hearts of Iron IV 1.19.5 (Steam, Windows x64)** and **Stellaris 4.5.4, 4.6.0 and 4.6.1 (Steam, Windows x64)**. Plugins for other Paradox games will come later.

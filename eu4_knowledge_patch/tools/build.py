@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -47,12 +48,15 @@ def main() -> None:
                   "-I", ROOT / "src", "-I", WORKSPACE / "eu4_port" / "include", "-o", BUILD / "equivalence_tests.exe"])
     run(common + ["-static", ROOT / "tests" / "two_phase_tests.cpp",
                   "-I", ROOT / "src", "-I", WORKSPACE / "eu4_port" / "include", "-o", BUILD / "two_phase_tests.exe"])
-    run(common + ["-static", ROOT / "tests" / "parallel_pool_tests.cpp",
+    run(common + ["-static", "-DEU4_KNOWLEDGE_BATCH_TESTS", ROOT / "tests" / "parallel_pool_tests.cpp",
                   ROOT / "src" / "parallel_pool.cpp", "-I", ROOT / "src", "-I", WORKSPACE / "eu4_port" / "include",
                   "-o", BUILD / "parallel_pool_tests.exe"])
     run(common + ["-static", ROOT / "tests" / "shadow_hook_tests.cpp",
                   ROOT / "src" / "shadow_hook.S", ROOT / "tests" / "wrapper_fixture.S",
                   "-o", BUILD / "shadow_hook_tests.exe"])
+    run(common + ["-static", ROOT / "tests" / "unwind_tests.cpp",
+                  ROOT / "src" / "shadow_hook.S", ROOT / "tests" / "unwind_fixture.S",
+                  "-o", BUILD / "unwind_tests.exe"])
     run(common + ["-static", ROOT / "tests" / "optimized_loop_tests.cpp",
                   ROOT / "src" / "optimized_loops.S",
                   ROOT / "src" / "optimized_loop_patch.cpp",
@@ -71,9 +75,11 @@ def main() -> None:
                   "-o", BUILD / "call_patch_tests.exe"])
 
     for name in ("equivalence_tests.exe", "two_phase_tests.exe", "parallel_pool_tests.exe",
-                 "shadow_hook_tests.exe", "optimized_loop_tests.exe",
+                 "shadow_hook_tests.exe", "unwind_tests.exe", "optimized_loop_tests.exe",
                  "parallel_loop_tests.exe", "scheduler_wait_tests.exe", "call_patch_tests.exe"):
         run([BUILD / name])
+    if "--tests-only" in sys.argv:  # CI has no game copy: stop before the check against the exe
+        return
     # the offline check needs the Steam exe (the test copy may hold the GOG build)
     run([BUILD / "knowledge_patch_check.exe", WORKSPACE / "eu4_kit" / "binary" / "eu4.exe"])
 

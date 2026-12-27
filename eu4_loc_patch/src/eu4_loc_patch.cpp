@@ -446,6 +446,11 @@ DWORD install_checked(HMODULE module) {
     GetPrivateProfileStringW(L"loc", L"mode", L"off", value, 32, ini.c_str());
     mode = _wcsicmp(value, L"on") == 0 ? Mode::on :
         _wcsicmp(value, L"shadow") == 0 ? Mode::shadow : Mode::off;
+    if (mode == Mode::off) {
+        log("disabled by configuration; no bytes changed");
+        installation_status.store(3);
+        return 0;
+    }
     image = reinterpret_cast<std::uintptr_t>(GetModuleHandleW(nullptr));
     LARGE_INTEGER frequency{};
     QueryPerformanceFrequency(&frequency);

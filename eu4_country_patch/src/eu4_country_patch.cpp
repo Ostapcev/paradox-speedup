@@ -35,6 +35,8 @@
 #include <mutex>
 #include <string>
 
+#include "batch_gate.hpp"
+#include "opinion.hpp"
 #include "call_patch.hpp"
 #include "eu4_build.hpp"
 #include "eu4_cpu.hpp"
@@ -120,7 +122,8 @@ bool colony_active = false;
 DWORD main_thread = 0;
 void* colony_state = nullptr;
 const void* colony_key_state[3] = {nullptr, nullptr, nullptr};
-std::atomic<int> job_kind{0};
+int job_kind = 0;
+int country_batch = 1;
 std::atomic<std::uint64_t> c_phases{0}, c_jobs{0}, c_compared{0}, c_mismatches{0}, c_missing{0},
     c_answered{0}, c_other{0}, c_precompute_qpc{0}, c_original_qpc{0};
 
@@ -199,7 +202,7 @@ inline bool estates_eligible(const std::uint8_t* country) noexcept {
     return *reinterpret_cast<const int*>(country + 0x1344) != 0;
 }
 
-void compute_country(int index) noexcept {
+void compute_country(int index, unsigned& estates_done, unsigned& reforms_done) noexcept {
     const auto* country = static_cast<const std::uint8_t*>(country_array[index]);
     if (!country || !country_eligible(country)) return;
     const std::uint64_t tag = *reinterpret_cast<const std::uint64_t*>(country + 0x20);
@@ -236,7 +239,7 @@ void compute_country(int index) noexcept {
                     r.reform[r.count] = reform;
                     r.code[r.count] = code;
                     ++r.count;
-                    r_computed.fetch_add(1, std::memory_order_relaxed);
+                    ++reforms_done;
                 }
             }
         }
@@ -248,7 +251,7 @@ void compute_country(int index) noexcept {
         const bool answer = static_cast<std::uint8_t>(original_estate(estates[e], tag)) != 0;
         table[id * max_estates + e].store((generation << 2) | (answer ? 2u : 1u),
             std::memory_order_relaxed);
-        computed.fetch_add(1, std::memory_order_relaxed);
+        ++estates_done;
     }
 }
 
@@ -267,47 +270,46 @@ void run_hist_work() noexcept;
 void run_maint_work() noexcept;
 
 void run_work() noexcept {
-    if (job_kind.load(std::memory_order_acquire) == 6) {
+    if (job_kind == 6) {
         run_maint_work();
         return;
     }
-    if (job_kind.load(std::memory_order_acquire) == 5) {
+    if (job_kind == 5) {
         run_hist_work();
         return;
     }
-    if (job_kind.load(std::memory_order_acquire) == 4) {
+    if (job_kind == 4) {
         run_merc_work();
         return;
     }
-    if (job_kind.load(std::memory_order_acquire) == 3) {
+    if (job_kind == 3) {
         run_pm_work();
         return;
     }
-    if (job_kind.load(std::memory_order_acquire) == 2) {
+    if (job_kind == 2) {
         run_cb_work();
         return;
     }
-    if (job_kind.load(std::memory_order_acquire) == 1) {
-        for (;;) {
-            const int index = next_country.fetch_add(1, std::memory_order_relaxed);
-            if (index >= colony_job_count) return;
-            compute_colony(index);
+    unsigned estates_done = 0, reforms_done = 0;
+    const bool colony = job_kind == 1;
+    const int count = colony ? colony_job_count : country_total;
+    for (;;) {
+        const int first = next_country.fetch_add(country_batch, std::memory_order_relaxed);
+        if (first >= count) break;
+        const int end = count - first < country_batch ? count : first + country_batch;
+        for (int index = first; index < end; ++index) {
+            if (colony) compute_colony(index);
+            else compute_country(index, estates_done, reforms_done);
         }
     }
-    for (;;) {
-        const int index = next_country.fetch_add(1, std::memory_order_relaxed);
-        if (index >= country_total) return;
-        compute_country(index);
-    }
+    if (estates_done) computed.fetch_add(estates_done, std::memory_order_relaxed);
+    if (reforms_done) r_computed.fetch_add(reforms_done, std::memory_order_relaxed);
 }
 
 // ---- tiny worker pool
-// Workers take one semaphore token per job. `active` is raised before a worker
-// takes an index, so once the main thread sees the queue drained and
-// active == 0, no worker can start evaluating anything until the next job.
 constexpr int max_workers = 32;
 int worker_count = 0;
-std::atomic<int> active{0};
+BatchGate gate;
 HANDLE job_semaphore = nullptr;
 // Hot jobs (cb): after any job a worker spins for hot_spin_qpc watching job_gen, so a
 // burst of short jobs does not pay a semaphore wake-up each time. Dispatchers of hot
@@ -334,9 +336,24 @@ DWORD WINAPI worker(void*) {
             sleeping.fetch_sub(1);
         }
         seen = job_gen.load(std::memory_order_acquire);
-        active.fetch_add(1);
-        run_work();
-        active.fetch_sub(1);
+        if (gate.enter()) {
+            run_work();
+            gate.leave();
+        }
+    }
+}
+
+void dispatch(int kind, std::atomic<int>& next) noexcept {
+    job_kind = kind;
+    next.store(0, std::memory_order_relaxed);
+    gate.open();
+    job_gen.fetch_add(1, std::memory_order_release);
+    const int asleep = sleeping.load();
+    if (asleep > 0) ReleaseSemaphore(job_semaphore, asleep < worker_count ? asleep : worker_count, nullptr);
+    run_work();
+    gate.close();
+    for (int spins = 0; !gate.drained(); ++spins) {
+        if (spins < 4000) YieldProcessor(); else SwitchToThread();
     }
 }
 
@@ -364,13 +381,7 @@ void precompute(void* state) noexcept {
     reform_gate = reform_mode != Mode::off && flags && flags[0x7484] != 0 && flags[0x7485] == 0;
     if (estate_count == 0 && !strength_gate && !reform_gate) return;
     ++generation;
-    job_kind.store(0, std::memory_order_release);
-    next_country.store(0);
-    ReleaseSemaphore(job_semaphore, worker_count, nullptr);
-    run_work();
-    for (int spins = 0; active.load() != 0; ++spins) {
-        if (spins < 4000) YieldProcessor(); else SwitchToThread();
-    }
+    dispatch(0, next_country);
 }
 
 void phase_hook(void* state) {
@@ -568,14 +579,7 @@ std::uint64_t colony_begin(void* timer) {
         if (slot >= 0) colony_jobs[colony_job_count++] = slot;
     }
     if (colony_job_count > 0) {
-        job_kind.store(1, std::memory_order_release);
-        next_country.store(0);
-        ReleaseSemaphore(job_semaphore, worker_count, nullptr);
-        run_work();
-        for (int spins = 0; active.load() != 0; ++spins) {
-            if (spins < 4000) YieldProcessor(); else SwitchToThread();
-        }
-        job_kind.store(0, std::memory_order_release);
+        dispatch(1, next_country);
         c_jobs.fetch_add(static_cast<std::uint64_t>(colony_job_count), std::memory_order_relaxed);
     }
     colony_active = true;
@@ -814,17 +818,7 @@ bool cb_prepare(std::uint8_t* country, std::uint8_t* scope_a, std::uint8_t* stat
 }
 
 void cb_run_parallel() noexcept {
-    job_kind.store(2, std::memory_order_release);
-    cb_next.store(0);
-    job_gen.fetch_add(1, std::memory_order_release);
-    const int asleep = sleeping.load();
-    if (asleep > 0) ReleaseSemaphore(job_semaphore, asleep < worker_count ? asleep : worker_count, nullptr);
-    run_cb_work();
-    for (int spins = 0; active.load() != 0; ++spins) {
-        if (spins < 4000) YieldProcessor(); else SwitchToThread();
-    }
-    // a worker that wakes late (stale token or job_gen) must not claim targets while the
-    // next call is still filling the tables
+    dispatch(2, cb_next);
     cb_next.store(1 << 30);
 }
 
@@ -1039,8 +1033,8 @@ bool pm_precompute(std::uint8_t* state) noexcept {
     }
     pm_provinces = list;
     pm_count = count;
-    pm_next.store(0);
     if (pm_serial) {
+        pm_next.store(0);
         run_pm_work();
         pm_next.store(1 << 30);
         int built = 0;
@@ -1048,14 +1042,7 @@ bool pm_precompute(std::uint8_t* state) noexcept {
         pm_built.fetch_add(static_cast<std::uint64_t>(built), std::memory_order_relaxed);
         return true;
     }
-    job_kind.store(3, std::memory_order_release);
-    job_gen.fetch_add(1, std::memory_order_release);
-    const int asleep = sleeping.load();
-    if (asleep > 0) ReleaseSemaphore(job_semaphore, asleep < worker_count ? asleep : worker_count, nullptr);
-    run_pm_work();
-    for (int spins = 0; active.load() != 0; ++spins) {
-        if (spins < 4000) YieldProcessor(); else SwitchToThread();
-    }
+    dispatch(3, pm_next);
     pm_next.store(1 << 30);
     int built = 0;
     for (int i = 0; i < count; ++i) built += pm_state[i] != 0;
@@ -1282,8 +1269,14 @@ extern "C" void relpf_hook_c(void* country, std::uint64_t key, const std::uint8_
             }
         }
     }
-    relpf_calls.fetch_add(1, std::memory_order_relaxed);
-    if (done) relpf_prefetches.fetch_add(done, std::memory_order_relaxed);
+    // Diagnostic counters can lag by at most 255 calls per thread.
+    static thread_local unsigned calls = 0, lines = 0;
+    lines += done;
+    if (++calls == 256) {
+        relpf_calls.fetch_add(calls, std::memory_order_relaxed);
+        relpf_prefetches.fetch_add(lines, std::memory_order_relaxed);
+        calls = lines = 0;
+    }
     original_rel(country, key);
 }
 
@@ -1514,15 +1507,7 @@ bool merc_batch(const std::uint8_t* gs) noexcept {
     country_total = *reinterpret_cast<const int*>(gs + 0x1d14);
     if (!country_array || country_total <= 0 || country_total > max_countries) return false;
     if (++merc_generation == 0) ++merc_generation;
-    job_kind.store(4, std::memory_order_release);
-    merc_next.store(0);
-    job_gen.fetch_add(1, std::memory_order_release);
-    const int asleep = sleeping.load();
-    if (asleep > 0) ReleaseSemaphore(job_semaphore, asleep < worker_count ? asleep : worker_count, nullptr);
-    run_merc_work();
-    for (int spins = 0; active.load() != 0; ++spins) {
-        if (spins < 4000) YieldProcessor(); else SwitchToThread();
-    }
+    dispatch(4, merc_next);
     merc_next.store(1 << 30);
     merc_batches.fetch_add(1, std::memory_order_relaxed);
     return true;
@@ -1723,15 +1708,7 @@ void hist_batch(const std::uint8_t* gs) noexcept {
     hist_gs = gs;
     hist_a_used.store(0);
     hist_b_used.store(0);
-    job_kind.store(5, std::memory_order_release);
-    hist_next.store(0);
-    job_gen.fetch_add(1, std::memory_order_release);
-    const int asleep = sleeping.load();
-    if (asleep > 0) ReleaseSemaphore(job_semaphore, asleep < worker_count ? asleep : worker_count, nullptr);
-    run_hist_work();
-    for (int spins = 0; active.load() != 0; ++spins) {
-        if (spins < 4000) YieldProcessor(); else SwitchToThread();
-    }
+    dispatch(5, hist_next);
     hist_next.store(1 << 30);
     hist_batches.fetch_add(1, std::memory_order_relaxed);
 }
@@ -1892,15 +1869,7 @@ void maint_batch(const std::uint8_t* gs) noexcept {
     country_total = *reinterpret_cast<const int*>(gs + 0x1d14);
     if (!country_array || country_total <= 0 || country_total > max_countries) return;
     if (++maint_generation == 0) ++maint_generation;
-    job_kind.store(6, std::memory_order_release);
-    maint_next.store(0);
-    job_gen.fetch_add(1, std::memory_order_release);
-    const int asleep = sleeping.load();
-    if (asleep > 0) ReleaseSemaphore(job_semaphore, asleep < worker_count ? asleep : worker_count, nullptr);
-    run_maint_work();
-    for (int spins = 0; active.load() != 0; ++spins) {
-        if (spins < 4000) YieldProcessor(); else SwitchToThread();
-    }
+    dispatch(6, maint_next);
     maint_next.store(1 << 30);
     maint_batches.fetch_add(1, std::memory_order_relaxed);
 }
@@ -2114,6 +2083,45 @@ DWORD WINAPI reporter(void*) {
     }
 }
 
+#include "strategy.inc"
+#include "relation_address.inc"
+
+std::atomic<unsigned> opinion_runs{0}, opinion_fallbacks{0};
+
+std::uint64_t opinion_submit(void* ctx, void* extra, int first, int last, void* fn, void* done) {
+    if (opinion::run(ctx, first, last, fn, done, reinterpret_cast<void*>(image + 0x1c56808),
+                     reinterpret_cast<opinion::Task>(image + 0x432e70))) {
+        if (opinion_runs.fetch_add(1, std::memory_order_relaxed) == 0)
+            log("opinion_serial first batch size=%d", last);
+        return 0;
+    }
+    if (opinion_fallbacks.fetch_add(1, std::memory_order_relaxed) == 0)
+        log("opinion_serial fallback to scheduler");
+    return reinterpret_cast<opinion::Submit>(image + 0x1798a0)(ctx, extra, first, last, fn, done);
+}
+
+void install_opinion() {
+    constexpr unsigned char submit[] = {0x4c, 0x8b, 0x4e, 0x08, 0x4c, 0x2b, 0x0e, 0x49, 0xc1, 0xf9, 0x03, 0x48, 0x8d, 0x4d, 0x00, 0x48, 0x89, 0x4c, 0x24, 0x28, 0x48, 0x8d, 0x4d, 0xc0, 0x48, 0x89, 0x4c, 0x24, 0x20, 0x45, 0x33, 0xc0, 0x48, 0x8d, 0x4d, 0x80, 0xe8, 0x3e, 0x54, 0xd5, 0xff};
+    constexpr unsigned char join[] = {0x8b, 0x4d, 0xa0, 0x85, 0xc9, 0x74, 0x20, 0x83, 0xe9, 0x01, 0x74, 0x10, 0x83, 0xf9, 0x01, 0x75, 0x3f};
+    if (eu4build::detect() != eu4build::Build::steam ||
+        !eu4build::code_matches(image, 0x424439, submit, sizeof submit) ||
+        !eu4build::code_matches(image, 0x424484, join, sizeof join)) {
+        log("opinion_serial REFUSED: expected Steam submit and join");
+        return;
+    }
+    static speedpatch::CallPatch patch;
+    char reason[160]{};
+    if (!speedpatch::prepare_call(reinterpret_cast<std::uint8_t*>(image + 0x42445d),
+            reinterpret_cast<const void*>(image + 0x1798a0),
+            reinterpret_cast<const void*>(&opinion_submit), patch, reason, sizeof reason) ||
+        !speedpatch::commit_call(patch, reason, sizeof reason)) {
+        speedpatch::discard_call(patch);
+        log("opinion_serial REFUSED: %s", reason);
+        return;
+    }
+    log("opinion_serial installed (experimental)");
+}
+
 DWORD install_checked(HMODULE module) {
     wchar_t path[MAX_PATH]{};
     if (!GetModuleFileNameW(module, path, MAX_PATH)) return 1;
@@ -2167,7 +2175,10 @@ DWORD install_checked(HMODULE module) {
     ps_on = GetPrivateProfileIntW(L"country", L"pathstat", 0, ini.c_str()) != 0;
     GetPrivateProfileStringW(L"country", L"relguard", L"on", value, 32, ini.c_str());
     relguard_on = _wcsicmp(value, L"off") != 0;
-    if (mode == Mode::off && strength_mode == Mode::off && colony_mode == Mode::off &&
+    const bool serial_opinion = GetPrivateProfileIntW(L"country", L"opinion_serial", 0, ini.c_str()) == 1;
+    const UINT strategy = GetPrivateProfileIntW(L"country", L"strategy_serial", 0, ini.c_str());
+    const bool inline_rel = GetPrivateProfileIntW(L"country", L"relation_address", 0, ini.c_str()) == 1;
+    if (!inline_rel && (strategy == 0 || strategy > 3) && !serial_opinion && mode == Mode::off && strength_mode == Mode::off && colony_mode == Mode::off &&
         reform_mode == Mode::off && cb_mode == Mode::off && pm_mode == Mode::off && !ps_on &&
         relpf_mode == Mode::off && pmpf_mode == Mode::off && merc_mode == Mode::off && hist_mode == Mode::off && maint_mode == Mode::off && !relguard_on) {
         log("disabled by configuration; no bytes changed");
@@ -2194,6 +2205,8 @@ DWORD install_checked(HMODULE module) {
     qpc_frequency = frequency.QuadPart > 0 ? frequency.QuadPart : 1;
 
     // workers=auto (or missing): from physical cores, see eu4_cpu.hpp
+    const UINT chunk = GetPrivateProfileIntW(L"country", L"batch", 1, ini.c_str());
+    country_batch = chunk >= 1 && chunk <= 32 ? static_cast<int>(chunk) : 1;
     const int workers = eu4cpu::read_workers(L"country", ini.c_str(), 4, max_workers);
     if (cb_mode != Mode::off) {
         const int spin_us = static_cast<int>(GetPrivateProfileIntW(L"country", L"cb_spin_us", 200, ini.c_str()));
@@ -2489,6 +2502,10 @@ DWORD install_checked(HMODULE module) {
         installation_status.store(-5);
         return 5;
     }
+    if (serial_opinion) install_opinion();
+    if (inline_rel) install_relation_address();
+    if (strategy == 1 || strategy == 3) StrategyA::install();
+    if (strategy == 2 || strategy == 3) StrategyB::install();
     HANDLE thread = CreateThread(nullptr, 0, reporter, nullptr, 0, nullptr);
     if (thread) CloseHandle(thread);
     installation_status.store(mode == Mode::on ? 1 : 2);

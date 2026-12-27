@@ -54,6 +54,31 @@ int main() {
         require(context.per_worker[index] == (index == 0 ? 251 : 250), "balanced per-run worker counts");
     }
 
+// Trigger shares the pool tests but has its own job distribution.
+#ifdef EU4_KNOWLEDGE_BATCH_TESTS
+    static_assert(knowledgepatch::country_batch(549) == 2 && knowledgepatch::country_batch(550) == 64);
+    for (unsigned previous : {0u, 549u, 550u, 665u}) for (unsigned count : {0u, 1u, 2u, 3u, 63u, 64u, 65u, 128u, 665u, 1369u}) {
+        struct Batch {
+            std::atomic<std::size_t> next{0};
+            std::array<std::atomic<unsigned>, 1369> visits{};
+            unsigned count, previous;
+        } batch{};
+        batch.count = count;
+        batch.previous = previous;
+        for (auto& v : batch.visits) v.store(0);
+        pool.run([](void* opaque, std::size_t) noexcept {
+            auto& b = *static_cast<Batch*>(opaque);
+            knowledgepatch::visit_countries(b.next, b.count, b.previous, [&](std::size_t i) {
+                require(i < b.count, "country index outside snapshot");
+                ++b.visits[i];
+            });
+        }, &batch);
+        for (unsigned i = 0; i < count; ++i)
+            require(batch.visits[i].load() == 1, "country skipped or repeated");
+    }
+
+#endif
+
     // Concurrent callers are serialized by run_mutex_; no generation may be lost.
     std::atomic<int> ready{0};
     std::vector<std::thread> callers;

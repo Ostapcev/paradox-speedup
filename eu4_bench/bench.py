@@ -90,12 +90,16 @@ PLUGIN_KEYS = {
     "colony": ("eu4_country_patch.ini", "country", "colony", {"off", "shadow", "on"}),
     "reforms": ("eu4_country_patch.ini", "country", "reforms", {"off", "shadow", "on"}),
     "cb": ("eu4_country_patch.ini", "country", "cb", {"off", "shadow", "on"}),
+    "reladdr": ("eu4_country_patch.ini", "country", "relation_address", {"0", "1"}),
+    "strategy": ("eu4_country_patch.ini", "country", "strategy_serial", {"0", "1", "2", "3"}),
+    "opinion": ("eu4_country_patch.ini", "country", "opinion_serial", {"0", "1"}),
+    "cbatch": ("eu4_country_patch.ini", "country", "batch", "number"),
     "cbspin": ("eu4_country_patch.ini", "country", "cb_spin_us", "number"),
     "provmod": ("eu4_country_patch.ini", "country", "provmod", {"off", "shadow", "on"}),
     "pmserial": ("eu4_country_patch.ini", "country", "provmod_serial", "number"),
     "pathstat": ("eu4_country_patch.ini", "country", "pathstat", "number"),
     "pops": ("eu4_pops_patch.ini", "pops", "poll_sleep", {"off", "zero"}),
-    "save": ("eu4_save_patch.ini", "save", "mode", {"off", "shadow", "on"}),
+    "savewrite": ("eu4_save_patch.ini", "save", "mode", {"off", "shadow", "on"}),
     "loc": ("eu4_loc_patch.ini", "loc", "mode", {"off", "shadow", "on"}),
     "blocks": ("eu4_load_patch.ini", "load", "blocks", {"off", "shadow", "on"}),
     "subst": ("eu4_load_patch.ini", "load", "subst", {"off", "shadow", "on"}),
@@ -114,16 +118,17 @@ PLUGIN_KEYS = {
     "warmup": ("eu4_load_patch.ini", "load", "warmup", {"off", "on"}),
     "merge": ("eu4_modifier_patch.ini", "modifier", "merge", {"off", "shadow", "on"}),
     "menu": ("eu4_menu_patch.ini", "menu", "mode", {"off", "on"}),
+    "relguard": ("eu4_country_patch.ini", "country", "relguard", {"off", "on"}),
+    "flagscan": ("eu4_prefetch_patch.ini", "prefetch", "flagscan", {"off", "on"}),
     "det": ("eu4_det_patch.ini", "det", "mode", {"off", "dump", "seed", "trace"}),
 }
 
-_OFF = {"speed": "disabled", "knowledge": "disabled", "scheduler": "disabled",
-        "modifier": "disabled", "trigger": "disabled", "ai": "disabled",
-        "flagcache": "off", "ratiocache": "off", "memo": "off",
-        "render": "disabled", "renderint": "0.5", "frameint": "0", "mapskip": "0",
-        "govattr": "off", "alloc": "off", "estates": "off", "strength": "off", "pops": "off", "scorecache": "off", "save": "off", "pathcache": "off", "loc": "off", "blocks": "off", "subst": "off", "exists": "off", "token": "off", "verifypath": "off",
-        "history": "off", "transfer": "off", "range": "off", "port": "off", "save": "off", "savepar": "off", "provview": "off", "provfree": "off", "prefetch": "off", "warmup": "off", "merge": "off",
-        "menu": "off"}
+# Reset every switch, including optional plugins. Keep tuning values such as worker counts.
+_OFF = {key: ("disabled" if "disabled" in allowed else "off")
+        for key, (_, _, _, allowed) in PLUGIN_KEYS.items()
+        if isinstance(allowed, set) and ("disabled" in allowed or "off" in allowed)}
+_OFF.update(reladdr="0", strategy="0", opinion="0", aiheavy="0", monthsample="0", treeprobe="0", pathstat="0",
+            mapskip="0", frameint="0", renderint="0.5", runint="0")
 # Режимы shadow/profile добавляют измерения и для сравнения скорости не годятся.
 PRESETS: dict[str, dict[str, str]] = {
     "vanilla": dict(_OFF),
@@ -220,6 +225,17 @@ def ini_set(text: str, section: str, option: str, value: str) -> str:
 
 
 def apply_modes(wanted: dict[str, str]) -> None:
+    effective = {**read_modes(), **wanted}
+    if (effective.get("speed") in ("balanced", "profile") and
+            effective.get("ai") in ("timing", "tasks", "serial") and
+            effective.get("memo") in ("on", "shadow")):
+        raise SystemExit("Конфликт army search: укажите --set speed=disabled или --set memo=off")
+    if "cbatch" in wanted and wanted["cbatch"] not in {str(i) for i in range(1, 33)}:
+        raise SystemExit("cbatch: целое число от 1 до 32")
+    for key in wanted:
+        ini = PLUGINS / PLUGIN_KEYS[key][0]
+        if not ini.exists() and ini.with_suffix(".dll").exists():
+            raise SystemExit(f"Нет {ini}: нельзя подтвердить режим установленного плагина")
     STATE.mkdir(parents=True, exist_ok=True)
     backup = STATE / "ini_backup"
     if not backup.exists():  # первая копия — исходные настройки пользователя, для restore
@@ -240,7 +256,7 @@ def apply_modes(wanted: dict[str, str]) -> None:
             raise SystemExit(f"{key}: недопустимый режим {value!r}, варианты: {sorted(allowed)}")
         path = PLUGINS / ini
         if not path.exists():
-            if value != "disabled":
+            if value != _OFF.get(key):
                 raise SystemExit(f"Нет {path}: плагин {key} не установлен")
             continue
         text = path.read_text(encoding="utf-8")
@@ -265,7 +281,12 @@ DATE = re.compile(r"^\s*(-?\d+)[._](\d+)[._](\d+)\s*$")  # в логе игры:
 
 def parse_date(text: str) -> tuple[int, int, int] | None:
     match = DATE.match(text)
-    return tuple(int(part) for part in match.groups()) if match else None
+    if not match:
+        return None
+    year, month, day = map(int, match.groups())
+    if day > 31 and 1 <= year <= 31:
+        year, day = day, year
+    return (year, month, day) if 1 <= month <= 12 and 1 <= day <= 31 else None
 
 
 def read_timer(path: Path) -> list[tuple[tuple[int, int, int], str, float]]:
@@ -409,6 +430,8 @@ def command_run(args) -> None:
     manifest = {"label": label, "preset": args.preset, "modes": modes, "save": str(save),
                 "started": time.time(), "started_text": time.strftime("%Y-%m-%d %H:%M:%S"),
                 "extra_args": args.extra or []}
+    manifest["log_offsets"] = {p.name: p.stat().st_size if p.exists() else 0
+                               for dll in PLUGINS.glob("eu4_*.dll") for p in [dll.with_suffix(".log")]}
     (STATE / "last_run.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     command = [str(GAME / "eu4.exe"), "-gamestatetimer", "-continuelastsave", *(args.extra or [])]
     print(f"Прогон «{label}», режимы плагинов: {modes}")
@@ -457,6 +480,69 @@ def latest_timer_file(after: float | None) -> Path:
     return files[-1]
 
 
+def log_status(offsets, modes=None):
+    status = {}
+    for name, start in offsets.items():
+        path = PLUGINS / name
+        if not path.exists():
+            status[name] = "missing"
+            continue
+        state = "unverified"
+        check_opinion = name == "eu4_country_patch.log" and (modes or {}).get("opinion") == "1"
+        check_reladdr = name == "eu4_country_patch.log" and (modes or {}).get("reladdr") == "1"
+        reladdr_installed = False
+        opinion_ran = opinion_fallback = False
+        requested = set()
+        if name == "eu4_country_patch.log":
+            mask = (modes or {}).get("strategy")
+            if mask in ("1", "3"):
+                requested.add(b"191b3d")
+            if mask in ("2", "3"):
+                requested.add(b"19200d")
+        ran = set()
+        strategy_fallback = False
+        with path.open("rb") as stream:
+            if path.stat().st_size >= start:
+                stream.seek(start)
+            for line in stream:
+                data = line.lower()
+                if requested and b"strategy site=" in data:
+                    for site in requested:
+                        if b"strategy site=" + site + b" first batch" in data:
+                            ran.add(site)
+                        if b"strategy site=" + site + b" fallback" in data:
+                            strategy_fallback = True
+                if check_reladdr:
+                    reladdr_installed |= b"relation_address installed" in data
+                if check_opinion:
+                    opinion_ran |= b"opinion_serial first batch" in data
+                    opinion_fallback |= b"opinion_serial fallback" in data
+                if re.search(rb"(?:mismatches|mismatched_pairs)=[1-9]|parallel_mismatch ", data):
+                    state = "mismatch"
+                    break
+                if re.search(rb"\brefused\b(?![=])|failed:", data):
+                    state = "refused/partial"
+                elif state != "refused/partial":
+                    if b"initialized" in data or b" installed" in data:
+                        state = "initialized"
+                    elif b"disabled by configuration" in data and state == "unverified":
+                        state = "disabled"
+        if check_reladdr and not reladdr_installed and state in ("initialized", "disabled"):
+            state = "relation address unverified"
+        if check_opinion and state in ("initialized", "disabled"):
+            if opinion_fallback:
+                state = "opinion fallback"
+            elif not opinion_ran:
+                state = "opinion unverified"
+        if requested and state in ("initialized", "disabled"):
+            if strategy_fallback:
+                state = "strategy fallback"
+            elif requested != ran:
+                state = "strategy unverified"
+        status[name] = state
+    return status
+
+
 def command_report(args) -> None:
     manifest_path = STATE / "last_run.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else None
@@ -464,9 +550,14 @@ def command_report(args) -> None:
         path = Path(args.file)
     else:
         path = latest_timer_file(manifest["started"] if manifest else None)
-    label = args.label or (manifest["label"] if manifest else path.stem)
+    label = args.label or (manifest["label"] if manifest and not args.file else path.stem)
     summary = summarize(path, args.skip_days, args.days, args.pause_ms)
     summary["label"] = label
+    if args.file:
+        manifest = None
+    elif manifest and "log_offsets" in manifest:
+        summary["plugin_status"] = log_status(manifest["log_offsets"], manifest.get("modes"))
+        print("Plugin logs:", summary["plugin_status"])
     summary["manifest"] = manifest
     RESULTS.mkdir(parents=True, exist_ok=True)
     stamp = time.strftime("%Y%m%d_%H%M%S")
@@ -477,7 +568,7 @@ def command_report(args) -> None:
     print(f"\nСохранено: {RESULTS / f'{label}_{stamp}.json'}")
     # continue_game.json возвращается к исходному, чтобы «Продолжить» в меню вёл туда же, что и раньше.
     backup = STATE / "continue_game.json.bak"
-    if backup.exists() and not args.keep_continue:
+    if not args.file and backup.exists() and not args.keep_continue:
         shutil.copy2(backup, user_dir() / "continue_game.json")
         backup.unlink()
 
@@ -495,6 +586,11 @@ def load_result(name: str) -> dict:
 def command_compare(args) -> None:
     base = load_result(args.base)
     other = load_result(args.other)
+    for result in (base, other):
+        issues = {name: state for name, state in result.get("plugin_status", {}).items()
+                  if state not in ("initialized", "disabled")}
+        if issues:
+            print(f"Проверьте плагины {result.get('label')}: {issues}")
     common = sorted(set(base["per_day"]) & set(other["per_day"]),
                     key=lambda text: tuple(int(part) for part in text.split(".")))
     if not common:

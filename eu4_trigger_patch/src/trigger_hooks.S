@@ -2,7 +2,9 @@
 .text
 
 /* Batch entry at EU4 RVA 0x97fa13. The displaced instruction loads R15 with
- * DAT_14242bd80. trigger_batch_begin returns that same value in RAX. */
+ * DAT_14242bd80. trigger_batch_begin returns that same value in RAX.
+ * No unwind info: the copy is entered by a jump, so there is no return address
+ * for the unwinder. The three call hooks below run in this image and carry it. */
 .globl trigger_batch_entry_begin
 .extern trigger_batch_begin
 trigger_batch_entry_begin:
@@ -46,7 +48,10 @@ trigger_batch_entry_end:
 .extern trigger_first_verify
 .extern trigger_qpc_now
 trigger_first_hook:
+    .seh_proc trigger_first_hook
     sub rsp, 0x58
+    .seh_stackalloc 0x58
+    .seh_endprologue
     mov qword ptr [rsp + 0x20], rcx
     mov qword ptr [rsp + 0x40], rdx
     call trigger_qpc_now
@@ -65,11 +70,15 @@ trigger_first_hook:
     movsd xmm0, qword ptr [rsp + 0x30]
     add rsp, 0x58
     ret
+    .seh_endproc
 
 .globl trigger_second_hook
 .extern trigger_second_verify
 trigger_second_hook:
+    .seh_proc trigger_second_hook
     sub rsp, 0x58
+    .seh_stackalloc 0x58
+    .seh_endprologue
     mov qword ptr [rsp + 0x20], rcx
     mov qword ptr [rsp + 0x40], rdx
     call trigger_qpc_now
@@ -88,13 +97,17 @@ trigger_second_hook:
     movsd xmm0, qword ptr [rsp + 0x30]
     add rsp, 0x58
     ret
+    .seh_endproc
 
 /* Normal loop exit at RVA 0x97fc5f calls FUN_140974d00. Preserve its result. */
 .globl trigger_finish_hook
 .extern trigger_finish_original
 .extern trigger_batch_end
 trigger_finish_hook:
+    .seh_proc trigger_finish_hook
     sub rsp, 0x58
+    .seh_stackalloc 0x58
+    .seh_endprologue
     call qword ptr [rip + trigger_finish_original]
     mov qword ptr [rsp + 0x28], rax
     movsd qword ptr [rsp + 0x30], xmm0
@@ -103,3 +116,4 @@ trigger_finish_hook:
     movsd xmm0, qword ptr [rsp + 0x30]
     add rsp, 0x58
     ret
+    .seh_endproc
